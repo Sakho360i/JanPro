@@ -20,7 +20,11 @@
             @if (auth()->user()->isStaff())
                 <a href="{{ route('admin.payments.index') }}" @class(['active' => request()->routeIs('admin.payments.*', 'admin.receipts.*')])>Scolarité et paiements</a>
             @endif
-            <span class="soon">Vie scolaire <small>bientôt</small></span>
+            @if (auth()->user()->isStaff())
+                <a href="{{ route('admin.absences.index') }}" @class(['active' => request()->routeIs('admin.absences.*')])>Vie scolaire</a>
+            @else
+                <a href="{{ route('enseignant.appel.index') }}">Faire l'appel</a>
+            @endif
             @if (auth()->user()->isStaff())
                 <a href="{{ route('admin.notes.index') }}" @class(['active' => request()->routeIs('admin.notes.*')])>Notes et bulletins</a>
             @else

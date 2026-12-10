@@ -52,3 +52,6 @@ Route::middleware('auth')->group(function () {
 
     require __DIR__.'/notes.php';
 });
+
+// Module « Appel dématérialisé ».
+require __DIR__.'/appel.php';

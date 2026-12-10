@@ -58,7 +58,7 @@ Tests : `php artisan test`.
   page de confirmation). Brancher Wave ou Orange Money = écrire une implémentation de ces
   interfaces, un contrôleur de webhook qui appelle `PaymentRecorder::completeIntent()`, puis
   changer `JANGPRO_PAYMENTS_DRIVER` / `JANGPRO_MESSAGING_DRIVER`.
-- **Accueil enseignant** : ses classes.
+- **Accueil enseignant** : ses classes, avec accès à l'appel et à la saisie des notes.
 - **Notes et bulletins** (maquette page 4) :
   - *Saisie mobile par l'enseignant* (`/enseignant/notes`) : il crée une évaluation (devoir ou
     composition) pour une matière qui lui est affectée, puis saisit les notes élève par élève
@@ -76,6 +76,25 @@ Tests : `php artisan test`.
   - *Parent* : dernières notes sur l'accueil, onglet Notes (`/parent/notes`), bulletin
     « Disponible le 18 décembre » puis téléchargeable une fois validé.
   - Règles de calcul et coefficients dans `config/notes.php`.
+- **Appel dématérialisé** (maquette page 3) :
+  - *Enseignant* (`/enseignant/appel`, mobile) : une liste par classe, un toucher sur un élève
+    fait tourner son statut présent → absent → retard, compteurs en direct, puis « Valider
+    l'appel · prévenir N parents ». Seul un enseignant affecté à la classe peut faire l'appel.
+  - *Hors-ligne* : `public/js/appel.js` garde le brouillon et la file d'envoi sur le téléphone
+    (localStorage) et envoie automatiquement au retour du réseau ; `public/sw-appel.js`
+    (service worker) garde les pages d'appel déjà ouvertes pour les rouvrir sans réseau, et les
+    efface à l'affichage de la page de connexion. Chaque envoi porte un identifiant unique : un
+    envoi rejoué n'est jamais traité deux fois. Un appel hors-ligne peut partir jusqu'à 3 jours
+    plus tard. Aucun script ni style en ligne (CSP inchangée).
+  - *Parents prévenus* : à la validation, le tuteur principal de chaque absent ou retardataire
+    reçoit un SMS (simulé, journalisé dans `outbound_messages`, motif `absence`), une seule fois
+    par jour et par enfant, même si l'appel est corrigé.
+  - *Direction et secrétariat* (« Vie scolaire », `/admin/absences`) : appels faits ou non par
+    classe, absents et retards du jour, parents prévenus, justificatifs à accepter ou refuser,
+    élèves à surveiller (au moins 2 absences sur 30 jours).
+  - *Parent* (`/parent/absences`) : absences et retards de ses enfants, justification en ligne
+    (motif + commentaire), modifiable tant qu'elle n'est pas acceptée. Les enseignants ne voient
+    pas les motifs.
 
 ## Sécurité et protection des données des élèves
 
@@ -90,7 +109,8 @@ Tests : `php artisan test`.
 - Connexion limitée à 5 essais par 15 min, comptes désactivables, session régénérée,
   sessions chiffrées, en-têtes de sécurité (CSP stricte, anti-iframe, `no-store` sur les pages connectées).
 - Le seeder de démonstration refuse de tourner en production.
-- Chaque règle d'accès est couverte par un test (`tests/Feature/AccessControlTest.php`).
+- Chaque règle d'accès est couverte par un test (`tests/Feature/AccessControlTest.php`,
+  `tests/Feature/AttendanceModuleTest.php` pour l'appel).
 
 ## Points à trancher avec l'école
 
@@ -101,6 +121,9 @@ Tests : `php artisan test`.
 - Relances : J+5 et J+10 comptés depuis l'échéance (le 20 et le 25 du mois avec l'échéance au 15),
   envois en semaine seulement. À confirmer.
 - Paiement parent : le parent règle la totalité du reste dû (pas de paiement partiel en ligne).
+- Appel : les parents des **retards** sont prévenus comme ceux des absents (la maquette annonce
+  « prévenir 3 parents » pour 2 absents et 1 retard). Un appel par classe et par jour (pas
+  d'appel par heure de cours au collège pour l'instant). Délai d'envoi hors-ligne : 3 jours.
 
 - Notes (provisoire, `config/notes.php`) : moyenne de matière = (moyenne des devoirs +
   composition) / 2 ; moyenne générale = moyenne des matières pondérée par les coefficients
@@ -113,5 +136,5 @@ Tests : `php artisan test`.
 ## Modules à venir
 
 Inscriptions en ligne, communication
-parents, appel sur mobile hors-ligne, cahier de textes, cantine,
+parents, cahier de textes, cantine,
 emplois du temps.
