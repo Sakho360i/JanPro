@@ -204,6 +204,16 @@ class ReminderService
         $ofMonth = (preg_match('/^[aeiou]/u', $month) ? "d'" : 'de ').$month; // d'octobre, de décembre
         $amount = Fcfa::format($fee->balance());
 
+        if (! $fee->isTuition()) {
+            // Frais d'inscription : même circuit de relance, autre libellé.
+            if ($channel === MessageChannel::Appel) {
+                return "À appeler : frais d'inscription de {$student->full_name} impayés ({$amount} FCFA).";
+            }
+
+            return "{$school} : rappel, les frais d'inscription de {$student->first_name} ({$amount} FCFA) sont à régler avant le "
+                .$fee->due_on->format('d/m').'. Payez par Wave, Orange Money ou au secrétariat : '.route('parent.accueil');
+        }
+
         if ($channel === MessageChannel::Appel) {
             return "À appeler : mensualité {$ofMonth} de {$student->full_name} impayée ({$amount} FCFA).";
         }
