@@ -41,6 +41,17 @@ class Student extends Model
         return $this->hasMany(Fee::class);
     }
 
+    public function receipts(): HasMany
+    {
+        return $this->hasMany(Receipt::class);
+    }
+
+    /** Tuteur à contacter en priorité (principal, sinon le premier). */
+    public function primaryGuardian(): ?Guardian
+    {
+        return $this->guardians->sortByDesc(fn (Guardian $g) => (int) $g->pivot->is_primary)->first();
+    }
+
     public function attendanceRecords(): HasMany
     {
         return $this->hasMany(AttendanceRecord::class);

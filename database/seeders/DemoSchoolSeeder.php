@@ -60,7 +60,7 @@ class DemoSchoolSeeder extends Seeder
 
         mt_srand(2026);
         $today = Carbon::today();
-        $password = env('DEMO_PASSWORD', 'demo-baobabs-2026');
+        $password = env('DEMO_PASSWORD') ?: 'demo-baobabs-2026'; // une valeur vide dans .env ne doit pas donner un mot de passe vide
 
         DB::transaction(function () use ($today, $password) {
             $year = SchoolYear::create([

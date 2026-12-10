@@ -27,7 +27,21 @@
                 @if ($daysLate > 0) <span class="badge late">Retard de {{ $daysLate }} jours</span> @endif
             </p>
             <div class="amount">{{ Fcfa::format($owed) }} FCFA</div>
-            <p class="note">Paiement Wave ou Orange Money : bientôt disponible (aucun paiement réel dans ce prototype).</p>
+            <form method="POST" action="{{ route('parent.payments.store') }}" class="pay">
+                @csrf
+                <input type="hidden" name="student" value="{{ $child->id }}">
+                <button class="btn wave" type="submit" name="method" value="wave">Payer avec Wave</button>
+                <button class="btn om" type="submit" name="method" value="orange_money">Payer avec Orange Money</button>
+            </form>
+            <p class="note">Paiement simulé : aucun argent n'est débité dans ce prototype.</p>
+        @endif
+
+        @if ($child->receipts->isNotEmpty())
+            <p class="note">Derniers reçus :
+                @foreach ($child->receipts as $receipt)
+                    <a href="{{ route('parent.receipts.show', $receipt) }}">{{ $receipt->number }}</a> ({{ Fcfa::format($receipt->amount) }} FCFA){{ $loop->last ? '' : ',' }}
+                @endforeach
+            </p>
         @endif
 
         @if ($attendance)

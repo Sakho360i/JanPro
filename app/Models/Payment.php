@@ -20,6 +20,11 @@ class Payment extends Model
         return $this->belongsTo(Fee::class);
     }
 
+    public function receipt(): BelongsTo
+    {
+        return $this->belongsTo(Receipt::class);
+    }
+
     public function recorder(): BelongsTo
     {
         return $this->belongsTo(User::class, 'recorded_by');

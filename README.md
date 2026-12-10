@@ -38,7 +38,26 @@ Tests : `php artisan test`.
 - **Tableau de bord de la direction** d'après la maquette : élèves inscrits, présents du
   jour, encaissé du mois, familles en retard, mensualités en retard avec bouton
   « Relancer », répartition par moyen de paiement.
-- **Accueil parent** (mobile) : mensualité, reste à payer, appel du jour, pour ses enfants uniquement.
+- **Scolarité et paiements** (direction et secrétariat, maquette page 2) : une ligne par
+  élève pour le mois en cours, filtres Toutes / Payées / En attente / En retard, recherche
+  (nom, classe, matricule), encaissement au guichet (espèces, Wave, Orange Money) qui solde
+  les mois les plus anciens d'abord et émet un reçu numéroté envoyé par SMS, export Excel
+  (.xlsx) de la vue filtrée, relance individuelle ou groupée, journal des derniers messages.
+- **Facturation automatique** : `php artisan jangpro:facturer [--mois=AAAA-MM]` crée les
+  mensualités du mois (sans doublon), planifiée le 1er du mois à 6 h.
+- **Relances automatiques** : `php artisan jangpro:relances [--simulation-seche]`, planifiée
+  du lundi au vendredi à 9 h. Règles dans `config/jangpro.php` : le 1er du mois lien de
+  paiement par SMS, J+5 rappel WhatsApp, J+10 SMS et appel du secrétariat (J+N compté
+  depuis l'échéance). Une mensualité ne reçoit jamais deux fois la même règle.
+  En production, lancer le planificateur (`php artisan schedule:work` ou une tâche cron).
+- **Accueil parent** (mobile) : mensualité, reste à payer, appel du jour, pour ses enfants
+  uniquement, avec « Payer avec Wave / Orange Money » et ses derniers reçus.
+- **Aucun vrai paiement ni SMS** : les messages passent par `App\Contracts\MessageGateway`
+  (implémentation simulée qui journalise dans `outbound_messages` et le log) et les
+  paiements en ligne par `App\Contracts\PaymentProvider` (implémentation simulée avec une
+  page de confirmation). Brancher Wave ou Orange Money = écrire une implémentation de ces
+  interfaces, un contrôleur de webhook qui appelle `PaymentRecorder::completeIntent()`, puis
+  changer `JANGPRO_PAYMENTS_DRIVER` / `JANGPRO_MESSAGING_DRIVER`.
 - **Accueil enseignant** : ses classes.
 
 ## Sécurité et protection des données des élèves
@@ -62,9 +81,12 @@ Tests : `php artisan test`.
   en attendant la règle réelle (les maquettes ne sont pas cohérentes sur ce point).
 - Montants par niveau : provisoires (25 000 FCFA à l'élémentaire, 35 000 à 50 000 au-delà).
 - Liste « À faire aujourd'hui » : exemple statique, à relier aux futurs modules.
+- Relances : J+5 et J+10 comptés depuis l'échéance (le 20 et le 25 du mois avec l'échéance au 15),
+  envois en semaine seulement. À confirmer.
+- Paiement parent : le parent règle la totalité du reste dû (pas de paiement partiel en ligne).
 
 ## Modules à venir
 
-Inscriptions en ligne, bulletins en un clic, facturation automatique, communication
+Inscriptions en ligne, bulletins en un clic, communication
 parents, appel sur mobile hors-ligne, saisie des notes, cahier de textes, cantine,
 emplois du temps.
