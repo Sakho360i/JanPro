@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Connexion · JàngPro</title>
+    <link rel="stylesheet" href="{{ asset('css/app.css') }}">
+</head>
+<body>
+<div class="auth">
+    <form class="card" method="POST" action="{{ url('/connexion') }}">
+        @csrf
+        <div class="brand"><span class="logo">J</span> JàngPro</div>
+        <div class="date">{{ config('jangpro.school.name') }}</div>
+        <label for="email">Adresse e-mail</label>
+        <input id="email" name="email" type="email" value="{{ old('email') }}" required autofocus autocomplete="username">
+        @error('email') <div class="error">{{ $message }}</div> @enderror
+        <label for="password">Mot de passe</label>
+        <input id="password" name="password" type="password" required autocomplete="current-password">
+        <label><input type="checkbox" name="remember" value="1"> Rester connecté</label>
+        <p><button class="btn primary" type="submit">Se connecter</button></p>
+        <p class="note">Les comptes sont créés par le secrétariat de l'école.</p>
+    </form>
+</div>
+</body>
+</html>
