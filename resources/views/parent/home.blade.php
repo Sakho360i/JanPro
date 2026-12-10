@@ -48,6 +48,7 @@
             <p>Appel du jour : <strong>{{ $attendance->status->label() }}</strong></p>
         @endif
     </section>
+    @include('parent.partials.notes', ['child' => $child])
 @empty
     <p>Aucun enfant n'est rattaché à ce compte. Contactez le secrétariat.</p>
 @endforelse
