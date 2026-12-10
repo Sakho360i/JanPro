@@ -58,7 +58,24 @@ Tests : `php artisan test`.
   page de confirmation). Brancher Wave ou Orange Money = écrire une implémentation de ces
   interfaces, un contrôleur de webhook qui appelle `PaymentRecorder::completeIntent()`, puis
   changer `JANGPRO_PAYMENTS_DRIVER` / `JANGPRO_MESSAGING_DRIVER`.
-- **Accueil enseignant** : ses classes, avec accès à l'appel.
+- **Accueil enseignant** : ses classes, avec accès à l'appel et à la saisie des notes.
+- **Notes et bulletins** (maquette page 4) :
+  - *Saisie mobile par l'enseignant* (`/enseignant/notes`) : il crée une évaluation (devoir ou
+    composition) pour une matière qui lui est affectée, puis saisit les notes élève par élève
+    (virgule acceptée, « abs » pour un absent). Barème figé à la création : /10 à l'élémentaire,
+    /20 au collège et au lycée. Compteur « 24 / 31 saisies », moyenne provisoire de la classe,
+    enregistrement automatique à chaque note ; hors ligne, les notes attendent sur le téléphone
+    et partent au retour du réseau (`public/js/notes.js`, sans étape de build).
+  - *Direction et secrétariat* (`/admin/notes`) : avancement de la saisie par classe, moyennes
+    par matière, moyenne générale, rang, appréciation et distinction par élève.
+  - *Validation* par la direction seule : elle verrouille les notes du trimestre pour la classe
+    et rend les bulletins visibles des parents ; elle peut rouvrir la saisie.
+  - *Bulletins PDF en 1 clic* : un PDF par classe (une page par élève), ou par élève.
+    « Provisoire » tant que la classe n'est pas validée. Générateur PDF interne
+    (`App\Support\PdfWriter`), sans dépendance.
+  - *Parent* : dernières notes sur l'accueil, onglet Notes (`/parent/notes`), bulletin
+    « Disponible le 18 décembre » puis téléchargeable une fois validé.
+  - Règles de calcul et coefficients dans `config/notes.php`.
 - **Appel dématérialisé** (maquette page 3) :
   - *Enseignant* (`/enseignant/appel`, mobile) : une liste par classe, un toucher sur un élève
     fait tourner son statut présent → absent → retard, compteurs en direct, puis « Valider
@@ -108,8 +125,16 @@ Tests : `php artisan test`.
   « prévenir 3 parents » pour 2 absents et 1 retard). Un appel par classe et par jour (pas
   d'appel par heure de cours au collège pour l'instant). Délai d'envoi hors-ligne : 3 jours.
 
+- Notes (provisoire, `config/notes.php`) : moyenne de matière = (moyenne des devoirs +
+  composition) / 2 ; moyenne générale = moyenne des matières pondérée par les coefficients
+  (seulement les matières notées) ; rang sur la moyenne au centième, ex aequo au même rang
+  (1, 2, 2, 4) ; appréciations Très bien ≥ 16/20, Bien ≥ 14, Assez bien ≥ 12, Passable ≥ 10,
+  Insuffisant ≥ 8 ; distinctions Félicitations ≥ 16, Encouragements ≥ 14, Tableau d'honneur ≥ 12.
+  Coefficients de démonstration (ex. maths 4 au collège, 5 en série S). Trimestres : 1er
+  du 1er oct. au 19 déc. (bulletins le 18 déc.), 2e du 5 janv. au 26 mars, 3e du 6 avril au 10 juillet.
+
 ## Modules à venir
 
-Inscriptions en ligne, bulletins en un clic, communication
-parents, saisie des notes, cahier de textes, cantine,
+Inscriptions en ligne, communication
+parents, cahier de textes, cantine,
 emplois du temps.

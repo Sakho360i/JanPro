@@ -25,7 +25,11 @@
             @else
                 <a href="{{ route('enseignant.appel.index') }}">Faire l'appel</a>
             @endif
-            <span class="soon">Notes et bulletins <small>bientôt</small></span>
+            @if (auth()->user()->isStaff())
+                <a href="{{ route('admin.notes.index') }}" @class(['active' => request()->routeIs('admin.notes.*')])>Notes et bulletins</a>
+            @else
+                <a href="{{ route('enseignant.notes') }}" @class(['active' => request()->routeIs('enseignant.notes', 'enseignant.evaluations.*')])>Saisie des notes</a>
+            @endif
             <span class="soon">Messages <small>bientôt</small></span>
             @if (auth()->user()->isStaff())
                 <span class="soon">Paramètres <small>bientôt</small></span>

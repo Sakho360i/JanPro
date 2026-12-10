@@ -1,0 +1,48 @@
+/* JàngPro — module Notes et bulletins (maquette page 4). Complète app.css. */
+.saisie-head { background: var(--green-900); color: #fff; margin: 8px -16px 14px; padding: 18px 16px 20px; }
+.saisie-bar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; }
+.saisie-head .back { background: var(--green-800); color: #fff; text-decoration: none; width: 40px; height: 40px; display: grid; place-items: center; border-radius: 10px; font-size: 24px; }
+.saisie-head .saved { background: var(--green-800); border-radius: 99px; padding: 5px 11px; font-size: 12px; font-weight: 600; }
+.saisie-head .kicker { color: #cfe0d6; font-size: 13px; }
+.saisie-head h1 { color: #fff; font-size: 24px; }
+.chips { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 10px; }
+.chip { background: #fff; border: 1px solid var(--line); border-radius: 99px; padding: 5px 12px; font-size: 13px; font-weight: 600; }
+.chip.count { background: #fff4d6; border-color: #fff4d6; color: #8a6100; }
+.grades { list-style: none; padding: 0; margin: 12px 0 0; display: grid; gap: 8px; }
+.grade-row { background: #fff; border: 1px solid var(--line); border-radius: 10px; padding: 8px 8px 8px 14px; display: grid; grid-template-columns: 1fr 84px; align-items: center; gap: 8px; }
+.grade-row label { margin: 0; font-weight: 500; font-size: 15px; }
+.grade-row input { text-align: center; font-size: 18px; font-weight: 700; padding: 8px 4px; }
+.grade-row:focus-within { border-color: var(--green-700); box-shadow: 0 0 0 1px var(--green-700); }
+.grade-row:focus-within input { border-color: var(--green-700); }
+.grade-row.invalid { border-color: var(--red-700); background: var(--red-50); }
+.grade-row .error { grid-column: 1 / -1; margin: 0; }
+.saisie-foot { position: sticky; bottom: 0; background: var(--sand); border-top: 1px solid var(--line); margin: 14px -16px 0; padding: 12px 16px; }
+.saisie-foot .avg { display: flex; justify-content: space-between; font-size: 14px; color: var(--muted); }
+.saisie-foot .avg strong { color: var(--ink); }
+.saisie-foot .btn.block { margin-top: 10px; }
+.sync { font-size: 12px; margin: 8px 0 0; color: var(--muted); }
+.sync.warn { color: #8a6100; }
+.sync.bad { color: var(--red-700); }
+.danger-zone { margin-top: 18px; text-align: center; }
+.evals { list-style: none; padding: 0; margin: 10px 0; }
+.evals li { display: flex; gap: 8px; align-items: center; padding: 8px 0; border-top: 1px solid var(--line); font-size: 14px; }
+.evals li a { flex: 1; font-weight: 600; }
+.evals .note { margin: 0; }
+.new-eval summary { list-style: none; margin-top: 6px; }
+.new-eval summary::-webkit-details-marker { display: none; }
+.segmented.two { grid-template-columns: 1fr 1fr; }
+input[type=date] { width: 100%; padding: 10px 12px; border: 1px solid var(--line); border-radius: 8px; font-size: 15px; }
+/* Parent */
+.last-grades { list-style: none; padding: 0; margin: 8px 0 0; font-size: 14px; }
+.last-grades li { display: flex; justify-content: space-between; gap: 10px; padding: 4px 0; }
+.last-grades strong { white-space: nowrap; }
+.card.bulletin { background: var(--green-100); border-color: #bcdccb; text-decoration: none; display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+.card.bulletin h2 { color: var(--green-900); font-size: 15px; }
+.card.bulletin p { margin: 2px 0 0; font-size: 13px; color: var(--green-700); }
+.children { display: flex; gap: 8px; flex-wrap: wrap; margin: 10px 0 14px; }
+.subject-block h3 { font-size: 14px; margin: 12px 0 2px; display: flex; justify-content: space-between; }
+/* Direction */
+.results td.rank { font-weight: 700; }
+.results th.vert { white-space: nowrap; }
+.results-wrap { overflow-x: auto; margin-top: 12px; }
+.state { font-weight: 600; }

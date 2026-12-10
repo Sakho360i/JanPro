@@ -49,6 +49,8 @@ Route::middleware('auth')->group(function () {
         Route::post('/paiements/{intent}/annuler', [ParentPayment::class, 'cancel'])->name('payments.cancel');
         Route::get('/recus/{receipt}', [ParentPayment::class, 'receipt'])->name('receipts.show');
     });
+
+    require __DIR__.'/notes.php';
 });
 
 // Module « Appel dématérialisé ».

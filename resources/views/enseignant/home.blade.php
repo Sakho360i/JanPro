@@ -15,6 +15,6 @@
         @endforelse
         </tbody>
     </table>
-    <p class="note">Saisie des notes : prochaine étape.</p>
+    <p><a class="btn primary" href="{{ route('enseignant.notes') }}">Saisir les notes</a></p>
 </section>
 @endsection
