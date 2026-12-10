@@ -9,6 +9,9 @@
 <body>
 <div class="mobile">
     <div class="date">{{ config('jangpro.school.name') }}</div>
+    @if (session('status'))
+        <div class="flash" role="status">{{ session('status') }}</div>
+    @endif
     @yield('content')
     <form method="POST" action="{{ route('logout') }}">
         @csrf

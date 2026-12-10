@@ -18,6 +18,12 @@ class FeePolicy
             && $fee->student->guardians()->where('guardians.user_id', $user->id)->exists();
     }
 
+    /** Module scolarité (liste, guichet, export, relances groupées) : administration uniquement. */
+    public function collect(User $user): bool
+    {
+        return $user->isStaff();
+    }
+
     /** Relancer une famille ou encaisser : administration uniquement. */
     public function remind(User $user, Fee $fee): bool
     {

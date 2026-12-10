@@ -18,7 +18,7 @@
             @endif
             <a href="{{ route('students.index') }}" @class(['active' => request()->routeIs('students.*')])>Élèves et inscriptions</a>
             @if (auth()->user()->isStaff())
-                <span class="soon">Scolarité et paiements <small>bientôt</small></span>
+                <a href="{{ route('admin.payments.index') }}" @class(['active' => request()->routeIs('admin.payments.*', 'admin.receipts.*')])>Scolarité et paiements</a>
             @endif
             <span class="soon">Vie scolaire <small>bientôt</small></span>
             <span class="soon">Notes et bulletins <small>bientôt</small></span>

@@ -1,10 +1,12 @@
 <?php
 
 use App\Http\Controllers\Admin\DashboardController;
+use App\Http\Controllers\Admin\PaymentController;
 use App\Http\Controllers\Admin\ReminderController;
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Enseignant\HomeController as EnseignantHome;
 use App\Http\Controllers\Parent\HomeController as ParentHome;
+use App\Http\Controllers\Parent\PaymentController as ParentPayment;
 use App\Http\Controllers\StudentController;
 use Illuminate\Support\Facades\Route;
 
@@ -23,6 +25,13 @@ Route::middleware('auth')->group(function () {
     Route::middleware('role:admin,secretariat')->prefix('admin')->name('admin.')->group(function () {
         Route::get('/', DashboardController::class)->name('dashboard');
         Route::post('/mensualites/{fee}/relance', [ReminderController::class, 'store'])->name('fees.remind');
+        Route::post('/relances', [ReminderController::class, 'bulk'])->name('reminders.bulk')->middleware('throttle:6,1');
+
+        // Scolarité et paiements (les enseignants n'y ont pas accès).
+        Route::get('/paiements', [PaymentController::class, 'index'])->name('payments.index');
+        Route::post('/paiements', [PaymentController::class, 'store'])->name('payments.store');
+        Route::get('/paiements/export', [PaymentController::class, 'export'])->name('payments.export');
+        Route::get('/recus/{receipt}', [PaymentController::class, 'receipt'])->name('receipts.show');
     });
 
     // Dossiers élèves : la policy filtre selon le rôle (enseignant = ses classes).
@@ -32,5 +41,12 @@ Route::middleware('auth')->group(function () {
     Route::get('/eleves/{student}', [StudentController::class, 'show'])->name('students.show');
 
     Route::middleware('role:enseignant')->get('/enseignant', EnseignantHome::class)->name('enseignant.accueil');
-    Route::middleware('role:parent')->get('/parent', ParentHome::class)->name('parent.accueil');
+    Route::middleware('role:parent')->prefix('parent')->name('parent.')->group(function () {
+        Route::get('/', ParentHome::class)->name('accueil');
+        Route::post('/paiements', [ParentPayment::class, 'store'])->name('payments.store')->middleware('throttle:10,1');
+        Route::get('/paiements/{intent}', [ParentPayment::class, 'show'])->name('payments.show');
+        Route::post('/paiements/{intent}/confirmer', [ParentPayment::class, 'confirm'])->name('payments.confirm');
+        Route::post('/paiements/{intent}/annuler', [ParentPayment::class, 'cancel'])->name('payments.cancel');
+        Route::get('/recus/{receipt}', [ParentPayment::class, 'receipt'])->name('receipts.show');
+    });
 });

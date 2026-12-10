@@ -20,6 +20,7 @@ class HomeController extends Controller
             ->with([
                 'classroom',
                 'fees' => fn ($q) => $q->withSum('payments', 'amount')->orderByDesc('period')->limit(12),
+                'receipts' => fn ($q) => $q->latest('paid_at')->limit(3),
                 'attendanceRecords' => fn ($q) => $q->whereDate('date', $today->toDateString()),
             ])
             ->orderBy('first_name')
