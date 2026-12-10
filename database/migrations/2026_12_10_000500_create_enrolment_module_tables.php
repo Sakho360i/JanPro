@@ -18,6 +18,17 @@ return new class extends Migration
             $table->unique(['student_id', 'kind', 'period']);
         });
 
+        // Grille des frais d'inscription, fixée par la direction pour chaque année et chaque niveau.
+        Schema::create('registration_fees', function (Blueprint $table) {
+            $table->id();
+            $table->foreignId('school_year_id')->constrained()->cascadeOnDelete();
+            $table->string('level', 10);
+            $table->unsignedInteger('new_amount');         // nouvel élève, FCFA
+            $table->unsignedInteger('reenrolment_amount'); // réinscription, FCFA
+            $table->timestamps();
+            $table->unique(['school_year_id', 'level']);
+        });
+
         Schema::create('enrolment_applications', function (Blueprint $table) {
             $table->id();
             $table->string('reference', 20)->unique();
@@ -77,6 +88,7 @@ return new class extends Migration
     {
         Schema::dropIfExists('enrolment_documents');
         Schema::dropIfExists('enrolment_applications');
+        Schema::dropIfExists('registration_fees');
         Schema::table('fees', function (Blueprint $table) {
             $table->dropUnique(['student_id', 'kind', 'period']);
             $table->unique(['student_id', 'period']);

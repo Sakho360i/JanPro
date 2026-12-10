@@ -12,6 +12,7 @@ use App\Models\Classroom;
 use App\Models\EnrolmentApplication;
 use App\Models\Fee;
 use App\Models\Guardian;
+use App\Models\RegistrationFee;
 use App\Models\SchoolYear;
 use App\Models\Student;
 use App\Models\User;
@@ -33,11 +34,12 @@ class EnrolmentDecision
 
     /**
      * @param  int|null  $guardianId  tuteur existant à rattacher, null pour en créer un
+     * @param  int|null  $feeAmount  frais d'inscription décidés pour ce dossier (null = grille de l'année)
      * @return array{application: EnrolmentApplication, invitation: ?string, sms: bool}
      */
-    public function approve(EnrolmentApplication $application, Classroom $classroom, ?int $guardianId, ?string $email, User $by): array
+    public function approve(EnrolmentApplication $application, Classroom $classroom, ?int $guardianId, ?string $email, User $by, ?int $feeAmount = null): array
     {
-        $result = DB::transaction(function () use ($application, $classroom, $guardianId, $email, $by) {
+        $result = DB::transaction(function () use ($application, $classroom, $guardianId, $email, $by, $feeAmount) {
             $application = EnrolmentApplication::whereKey($application->id)->lockForUpdate()->firstOrFail();
             if (! $application->isPending()) {
                 throw ValidationException::withMessages(['application' => 'Ce dossier a déjà été traité.']);
@@ -106,7 +108,7 @@ class EnrolmentDecision
             }
 
             // Frais d'inscription, encaissés par le module paiements.
-            $fee = $this->registrationFee($application, $student, $today);
+            $fee = $this->registrationFee($feeAmount ?? RegistrationFee::amountFor($year->id, $classroom->level, $application->type), $student, $today);
 
             $application->student_id = $student->id;
             $application->guardian_id = $guardian->id;
@@ -202,9 +204,8 @@ class EnrolmentDecision
         });
     }
 
-    private function registrationFee(EnrolmentApplication $application, Student $student, Carbon $today): ?Fee
+    private function registrationFee(int $amount, Student $student, Carbon $today): ?Fee
     {
-        $amount = (int) config('inscriptions.fees.'.$application->type->value, 0);
         if ($amount <= 0) {
             return null;
         }

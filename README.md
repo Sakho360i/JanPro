@@ -123,7 +123,11 @@ Tests : `php artisan test`.
     peut aussi demander la réinscription de ses enfants depuis son espace (`/parent/reinscriptions`).
   - *Rentrée* : `php artisan jangpro:rentree 2027-2028` rend l'année courante et place chaque
     élève validé dans sa nouvelle classe.
-  - Réglages dans `config/inscriptions.php`.
+  - *Frais d'inscription variables* : la direction fixe une grille par année et par niveau
+    (nouvel élève et réinscription, `/admin/inscriptions/frais`, reprise à l'ouverture de l'année
+    suivante) ; le montant prévu est proposé à la validation et reste modifiable pour chaque
+    dossier (0 = pas de frais). Le secrétariat consulte la grille sans la modifier.
+  - Réglages dans `config/inscriptions.php` (montants par défaut si la grille est vide).
 
 ## Sécurité et protection des données des élèves
 
@@ -148,8 +152,8 @@ Tests : `php artisan test`.
   en attendant la règle réelle (les maquettes ne sont pas cohérentes sur ce point).
 - Montants par niveau : provisoires (25 000 FCFA à l'élémentaire, 35 000 à 50 000 au-delà).
 - Liste « À faire aujourd'hui » : seule la ligne des pré-inscriptions est réelle.
-- Inscriptions (`config/inscriptions.php`) : frais d'inscription 20 000 FCFA (nouvel élève) et
-  10 000 FCFA (réinscription), à payer sous 15 jours ; e-mail obligatoire en ligne pour créer
+- Inscriptions : montants par défaut 20 000 FCFA (nouvel élève) et 10 000 FCFA (réinscription)
+  tant que la direction n'a pas rempli la grille, frais à payer sous 15 jours ; e-mail obligatoire en ligne pour créer
   l'espace parent (connexion par téléphone à étudier) ; durée de conservation des pièces des
   dossiers refusés ; ajout d'un CAPTCHA (Cloudflare Turnstile) si le spam apparaît malgré les
   protections. Le lien d'activation figure dans le journal des SMS simulés : à masquer avec un

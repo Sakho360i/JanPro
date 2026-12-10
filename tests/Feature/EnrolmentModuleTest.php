@@ -4,6 +4,7 @@ namespace Tests\Feature;
 
 use App\Enums\EnrolmentSource;
 use App\Enums\EnrolmentStatus;
+use App\Enums\EnrolmentType;
 use App\Enums\FeeKind;
 use App\Enums\PaymentMethod;
 use App\Enums\Role;
@@ -12,6 +13,7 @@ use App\Models\EnrolmentApplication;
 use App\Models\Fee;
 use App\Models\Guardian;
 use App\Models\OutboundMessage;
+use App\Models\RegistrationFee;
 use App\Models\SchoolYear;
 use App\Models\Student;
 use App\Models\User;
@@ -114,7 +116,7 @@ class EnrolmentModuleTest extends TestCase
 
         $this->get('/admin/inscriptions')->assertRedirect(route('login'));
         $this->get(route('admin.inscriptions.show', $application))->assertRedirect(route('login'));
-        $this->post(route('admin.inscriptions.approve', $application), ['classroom_id' => $this->cp->id, 'guardian' => 'nouveau'])->assertRedirect(route('login'));
+        $this->post(route('admin.inscriptions.approve', $application), ['fee_amount' => 20000, 'classroom_id' => $this->cp->id, 'guardian' => 'nouveau'])->assertRedirect(route('login'));
         $this->get('/admin/reinscriptions')->assertRedirect(route('login'));
         $this->assertSame(EnrolmentStatus::EnAttente, $application->fresh()->status);
     }
@@ -132,7 +134,7 @@ class EnrolmentModuleTest extends TestCase
             $this->actingAs($user)->get('/admin/inscriptions/nouvelle')->assertForbidden();
             $this->actingAs($user)->get(route('admin.inscriptions.show', $application))->assertForbidden();
             $this->actingAs($user)->get(route('admin.inscriptions.document', [$application, $doc]))->assertForbidden();
-            $this->actingAs($user)->post(route('admin.inscriptions.approve', $application), ['classroom_id' => $this->cp->id, 'guardian' => 'nouveau'])->assertForbidden();
+            $this->actingAs($user)->post(route('admin.inscriptions.approve', $application), ['fee_amount' => 20000, 'classroom_id' => $this->cp->id, 'guardian' => 'nouveau'])->assertForbidden();
             $this->actingAs($user)->post(route('admin.inscriptions.refuse', $application), ['decision_note' => 'x'])->assertForbidden();
             $this->actingAs($user)->post(route('admin.inscriptions.store'), $this->form())->assertForbidden();
             $this->actingAs($user)->get('/admin/reinscriptions')->assertForbidden();
@@ -300,7 +302,7 @@ class EnrolmentModuleTest extends TestCase
         $application = $this->application();
         $secretariat = $this->staff();
 
-        $this->actingAs($secretariat)->post(route('admin.inscriptions.approve', $application), [
+        $this->actingAs($secretariat)->post(route('admin.inscriptions.approve', $application), ['fee_amount' => 20000,
             'classroom_id' => $this->cp->id, 'guardian' => 'nouveau', 'guardian_email' => 'ndeye.gueye@exemple.test',
         ])->assertRedirect(route('admin.inscriptions.show', $application));
 
@@ -356,9 +358,9 @@ class EnrolmentModuleTest extends TestCase
         $nextCp = $next->classrooms()->where('name', 'CP A')->firstOrFail();
         $application = $this->application([], $next);
 
-        $this->actingAs($this->staff())->post(route('admin.inscriptions.approve', $application), ['classroom_id' => $this->cp->id, 'guardian' => 'nouveau'])
+        $this->actingAs($this->staff())->post(route('admin.inscriptions.approve', $application), ['fee_amount' => 20000, 'classroom_id' => $this->cp->id, 'guardian' => 'nouveau'])
             ->assertSessionHasErrors('classroom_id'); // classe d'une autre année
-        $this->actingAs($this->staff())->post(route('admin.inscriptions.approve', $application), ['classroom_id' => $nextCp->id, 'guardian' => 'nouveau'])->assertRedirect();
+        $this->actingAs($this->staff())->post(route('admin.inscriptions.approve', $application), ['fee_amount' => 20000, 'classroom_id' => $nextCp->id, 'guardian' => 'nouveau'])->assertRedirect();
 
         $student = $application->fresh()->student;
         $this->assertSame('BAO-27-0001', $student->matricule);
@@ -383,9 +385,9 @@ class EnrolmentModuleTest extends TestCase
         $this->actingAs($this->staff())->get(route('admin.inscriptions.show', $application))->assertSee('Rattacher à')->assertSee('Ibou');
         // Un tuteur qui ne correspond pas au dossier ne peut pas être choisi.
         $stranger = Guardian::factory()->create();
-        $this->actingAs($this->staff())->post(route('admin.inscriptions.approve', $application), ['classroom_id' => $this->cp->id, 'guardian' => (string) $stranger->id])->assertStatus(422);
+        $this->actingAs($this->staff())->post(route('admin.inscriptions.approve', $application), ['fee_amount' => 20000, 'classroom_id' => $this->cp->id, 'guardian' => (string) $stranger->id])->assertStatus(422);
 
-        $this->actingAs($this->staff())->post(route('admin.inscriptions.approve', $application), ['classroom_id' => $this->cp->id, 'guardian' => (string) $guardian->id])->assertRedirect();
+        $this->actingAs($this->staff())->post(route('admin.inscriptions.approve', $application), ['fee_amount' => 20000, 'classroom_id' => $this->cp->id, 'guardian' => (string) $guardian->id])->assertRedirect();
 
         $this->assertSame(1, User::where('role', 'parent')->count()); // pas de second compte
         $this->actingAs($parent)->get('/parent')->assertSee('Ibou')->assertSee('Mariama');
@@ -396,7 +398,7 @@ class EnrolmentModuleTest extends TestCase
         User::factory()->role(Role::Enseignant)->create(['email' => 'ndeye.gueye@exemple.test']);
         $application = $this->application();
 
-        $this->actingAs($this->staff())->post(route('admin.inscriptions.approve', $application), ['classroom_id' => $this->cp->id, 'guardian' => 'nouveau', 'guardian_email' => 'ndeye.gueye@exemple.test'])
+        $this->actingAs($this->staff())->post(route('admin.inscriptions.approve', $application), ['fee_amount' => 20000, 'classroom_id' => $this->cp->id, 'guardian' => 'nouveau', 'guardian_email' => 'ndeye.gueye@exemple.test'])
             ->assertSessionHasErrors('guardian_email');
         $this->assertSame(EnrolmentStatus::EnAttente, $application->fresh()->status);
         $this->assertSame(0, Student::count());
@@ -411,7 +413,7 @@ class EnrolmentModuleTest extends TestCase
         $sms = OutboundMessage::sole();
         $this->assertStringNotContainsString('complète', $sms->body); // le motif reste interne
 
-        $this->actingAs($this->staff())->post(route('admin.inscriptions.approve', $application), ['classroom_id' => $this->cp->id, 'guardian' => 'nouveau'])->assertForbidden();
+        $this->actingAs($this->staff())->post(route('admin.inscriptions.approve', $application), ['fee_amount' => 20000, 'classroom_id' => $this->cp->id, 'guardian' => 'nouveau'])->assertForbidden();
         $this->assertSame(0, Student::count());
     }
 
@@ -452,6 +454,39 @@ class EnrolmentModuleTest extends TestCase
         $this->assertSame(1, Student::where('id', $a->id)->count());
         $this->assertSame(10000, $application->fresh()->fee->amount);
         $this->assertSame($this->cp->id, $a->fresh()->classroom_id); // reste en CP jusqu'à la rentrée
+    }
+
+    public function test_direction_sets_fees_per_year_and_level_and_validation_can_override(): void
+    {
+        $teacher = User::factory()->role(Role::Enseignant)->create();
+        $this->actingAs($teacher)->get('/admin/inscriptions/frais')->assertForbidden();
+        $this->actingAs($this->staff())->get('/admin/inscriptions/frais')->assertOk()->assertSee('Modifiable par la direction');
+        $this->actingAs($this->staff())->post('/admin/inscriptions/frais', ['annee' => $this->year->id, 'fees' => ['CP' => ['new' => 1, 'reenrolment' => 1]]])->assertForbidden();
+
+        $this->actingAs($this->staff(Role::Admin))->post('/admin/inscriptions/frais', [
+            'annee' => $this->year->id, 'fees' => ['CP' => ['new' => 30000, 'reenrolment' => 12500]],
+        ])->assertRedirect();
+        $this->assertSame(30000, RegistrationFee::amountFor($this->year->id, 'CP', EnrolmentType::Nouvelle));
+        $this->assertSame(12500, RegistrationFee::amountFor($this->year->id, 'CP', EnrolmentType::Reinscription));
+
+        // La grille est reprise pour l'année suivante, puis ajustable séparément.
+        $next = app(SchoolYears::class)->prepareNext();
+        $this->assertSame(30000, RegistrationFee::amountFor($next->id, 'CP', EnrolmentType::Nouvelle));
+
+        // Le montant prévu est proposé, et le secrétariat peut le changer pour ce dossier.
+        $application = $this->application();
+        $this->actingAs($this->staff())->get(route('admin.inscriptions.show', $application))->assertSee('value="30000"', false);
+        $this->actingAs($this->staff())->post(route('admin.inscriptions.approve', $application), [
+            'classroom_id' => $this->cp->id, 'guardian' => 'nouveau', 'fee_amount' => 15000,
+        ])->assertRedirect();
+        $this->assertSame(15000, $application->fresh()->fee->amount);
+
+        // 0 = aucun frais.
+        $other = $this->application(['first_name' => 'Fatou', 'guardian_phone' => '78 000 00 02']);
+        $this->actingAs($this->staff())->post(route('admin.inscriptions.approve', $other), [
+            'classroom_id' => $this->cp->id, 'guardian' => 'nouveau', 'fee_amount' => 0,
+        ])->assertRedirect();
+        $this->assertNull($other->fresh()->fee_id);
     }
 
     public function test_dashboard_shows_pending_count_and_new_enrolment_button(): void

@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Admin\EnrolmentController;
 use App\Http\Controllers\Admin\ReenrolmentController;
+use App\Http\Controllers\Admin\RegistrationFeeController;
 use App\Http\Controllers\Auth\InvitationController;
 use App\Http\Controllers\Inscription\PublicEnrolmentController;
 use App\Http\Controllers\Parent\ReenrolmentController as ParentReenrolment;
@@ -28,6 +29,8 @@ Route::middleware('auth')->group(function () {
         Route::get('/inscriptions', [EnrolmentController::class, 'index'])->name('inscriptions.index');
         Route::get('/inscriptions/nouvelle', [EnrolmentController::class, 'create'])->name('inscriptions.create');
         Route::post('/inscriptions', [EnrolmentController::class, 'store'])->name('inscriptions.store');
+        Route::get('/inscriptions/frais', [RegistrationFeeController::class, 'edit'])->name('registration-fees.edit');
+        Route::post('/inscriptions/frais', [RegistrationFeeController::class, 'update'])->name('registration-fees.update');
         Route::get('/inscriptions/{application}', [EnrolmentController::class, 'show'])->name('inscriptions.show');
         Route::post('/inscriptions/{application}/valider', [EnrolmentController::class, 'approve'])->name('inscriptions.approve');
         Route::post('/inscriptions/{application}/refuser', [EnrolmentController::class, 'refuse'])->name('inscriptions.refuse');

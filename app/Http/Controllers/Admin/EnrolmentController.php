@@ -10,6 +10,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Classroom;
 use App\Models\EnrolmentApplication;
 use App\Models\EnrolmentDocument;
+use App\Models\RegistrationFee;
 use App\Models\Student;
 use App\Services\Enrolment\ApplicationIntake;
 use App\Services\Enrolment\EnrolmentDecision;
@@ -112,6 +113,7 @@ class EnrolmentController extends Controller
             'suggested' => $suggested,
             'guardians' => $application->isPending() ? $intake->matchingGuardians($application) : collect(),
             'similarStudents' => $similarStudents,
+            'feeAmount' => RegistrationFee::amountFor($application->school_year_id, $application->desired_level, $application->type),
         ]);
     }
 
@@ -122,7 +124,8 @@ class EnrolmentController extends Controller
             'classroom_id' => ['required', 'integer', Rule::exists('classrooms', 'id')->where('school_year_id', $application->school_year_id)],
             'guardian' => ['required', 'string', 'max:20'],
             'guardian_email' => ['nullable', 'email', 'max:255'],
-        ], [], ['classroom_id' => 'classe', 'guardian' => 'tuteur', 'guardian_email' => 'e-mail']);
+            'fee_amount' => ['required', 'integer', 'min:0', 'max:5000000'],
+        ], [], ['classroom_id' => 'classe', 'guardian' => 'tuteur', 'guardian_email' => 'e-mail', 'fee_amount' => 'frais d\'inscription']);
 
         // « nouveau » ou l'identifiant d'un tuteur proposé (même téléphone ou e-mail, ou déjà lié à l'élève).
         $guardianId = null;
@@ -133,7 +136,7 @@ class EnrolmentController extends Controller
             $guardianId = (int) $data['guardian'];
         }
 
-        $result = $decision->approve($application, Classroom::findOrFail($data['classroom_id']), $guardianId, $data['guardian_email'] ?? null, $request->user());
+        $result = $decision->approve($application, Classroom::findOrFail($data['classroom_id']), $guardianId, $data['guardian_email'] ?? null, $request->user(), (int) $data['fee_amount']);
         $app = $result['application'];
 
         $message = "Dossier {$app->reference} validé : {$app->full_name} en {$app->classroom->name} ({$app->schoolYear->label}).";

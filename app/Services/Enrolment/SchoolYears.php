@@ -3,6 +3,7 @@
 namespace App\Services\Enrolment;
 
 use App\Models\Classroom;
+use App\Models\RegistrationFee;
 use App\Models\SchoolYear;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
@@ -52,6 +53,10 @@ class SchoolYears
                 'ends_on' => $current->ends_on->copy()->addYear(),
                 'is_current' => false,
             ]);
+            // La grille des frais d'inscription est reprise ; la direction l'ajuste ensuite.
+            foreach (RegistrationFee::where('school_year_id', $current->id)->get() as $fee) {
+                RegistrationFee::create(['school_year_id' => $next->id] + $fee->only('level', 'new_amount', 'reenrolment_amount'));
+            }
             foreach ($current->classrooms()->orderBy('id')->get() as $classroom) {
                 Classroom::create([
                     'school_year_id' => $next->id,

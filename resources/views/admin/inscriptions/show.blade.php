@@ -97,10 +97,14 @@
                 <label for="guardian_email">E-mail du compte parent (créé si le tuteur n'en a pas)</label>
                 <input id="guardian_email" name="guardian_email" type="email" value="{{ old('guardian_email', $application->guardian_email) }}" maxlength="255">
 
-                @php($fee = (int) config('inscriptions.fees.'.$application->type->value))
+                <label for="fee_amount">{{ $application->type === EnrolmentType::Nouvelle ? "Frais d'inscription" : 'Frais de réinscription' }} (FCFA)</label>
+                <input id="fee_amount" name="fee_amount" type="number" min="0" max="5000000" step="500" required value="{{ old('fee_amount', $feeAmount) }}">
+                <p class="hint">Montant prévu pour la {{ $application->desired_level }} en {{ $application->schoolYear->label }} :
+                    {{ Fcfa::format($feeAmount) }} FCFA. Modifiable pour ce dossier (fratrie, bourse…) ; 0 = pas de frais.
+                    @if (auth()->user()->hasRole(\App\Enums\Role::Admin)) <a href="{{ route('admin.registration-fees.edit', ['annee' => $application->school_year_id]) }}">Modifier la grille</a> @endif</p>
+
                 <p class="note tight">À la validation : {{ $application->type === EnrolmentType::Nouvelle ? 'fiche élève et matricule créés, ' : '' }}tuteur rattaché,
-                    @if ($fee > 0) frais d'inscription de {{ Fcfa::format($fee) }} FCFA à payer sous {{ config('inscriptions.fee_due_days') }} jours, @endif
-                    SMS au tuteur (simulation).</p>
+                    frais ajoutés au guichet (à payer sous {{ config('inscriptions.fee_due_days') }} jours), SMS au tuteur (simulation).</p>
                 <p><button class="btn primary" type="submit">Valider l'inscription</button></p>
             </form>
 

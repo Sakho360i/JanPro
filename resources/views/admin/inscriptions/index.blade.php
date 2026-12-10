@@ -12,6 +12,7 @@
     </div>
     <div class="actions">
         <a class="btn" href="{{ route('admin.reinscriptions.index') }}">Réinscriptions</a>
+        <a class="btn" href="{{ route('admin.registration-fees.edit') }}">Frais d'inscription</a>
         <a class="btn" href="{{ route('inscription.create') }}" target="_blank" rel="noopener">Formulaire public</a>
         <a class="btn primary" href="{{ route('admin.inscriptions.create') }}">+ Nouvelle inscription</a>
     </div>

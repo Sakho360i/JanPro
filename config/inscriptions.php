@@ -8,7 +8,8 @@ return [
     // Niveaux dans l'ordre de passage (sert à proposer le niveau de réinscription).
     'levels' => ['CI', 'CP', 'CE1', 'CE2', 'CM1', 'CM2', '6e', '5e', '4e', '3e', '2nde', '1ère', 'Tle'],
 
-    // Frais d'inscription en FCFA (provisoire). 0 = pas de frais.
+    // Frais d'inscription par défaut en FCFA, quand la direction n'a rien saisi pour un
+    // niveau dans la grille (Dossiers d'inscription > Frais). 0 = pas de frais.
     'fees' => [
         'nouvelle' => 20000,
         'reinscription' => 10000,
