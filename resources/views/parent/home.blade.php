@@ -45,10 +45,17 @@
         @endif
 
         @if ($attendance)
-            <p>Appel du jour : <strong>{{ $attendance->status->label() }}</strong></p>
+            <p>Appel du jour : <strong>{{ $attendance->status->labelFor($child->gender) }}</strong>
+                @if ($attendance->status->needsNotice())
+                    · <a href="{{ route('parent.absences.index') }}">{{ $attendance->justification ? $attendance->justification->status->label() : 'Justifier' }}</a>
+                @endif
+            </p>
         @endif
     </section>
 @empty
     <p>Aucun enfant n'est rattaché à ce compte. Contactez le secrétariat.</p>
 @endforelse
+@if ($children->isNotEmpty())
+    <p><a class="btn block" href="{{ route('parent.absences.index') }}">Absences et retards</a></p>
+@endif
 @endsection

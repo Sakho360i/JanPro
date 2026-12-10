@@ -1,0 +1,10 @@
+{
+  "name": "JàngPro · Appel",
+  "short_name": "Appel",
+  "lang": "fr",
+  "start_url": "./enseignant/appel",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f5f2ec",
+  "theme_color": "#0f3a2c"
+}

@@ -3,7 +3,7 @@
 @section('title', 'Mes classes · JàngPro')
 
 @section('content')
-<div class="top"><div><h1>Mes classes</h1><div class="date">Bonjour, {{ auth()->user()->name }}</div></div></div>
+<div class="top"><div><h1>Mes classes</h1><div class="date">Bonjour, {{ auth()->user()->name }}</div></div><a class="btn primary" href="{{ route('enseignant.appel.index') }}">Faire l'appel</a></div>
 <section class="card">
     <table>
         <thead><tr><th>Classe</th><th>Matière</th><th class="num">Élèves</th></tr></thead>
@@ -15,6 +15,6 @@
         @endforelse
         </tbody>
     </table>
-    <p class="note">Appel et saisie des notes : prochaines étapes.</p>
+    <p class="note">Saisie des notes : prochaine étape.</p>
 </section>
 @endsection

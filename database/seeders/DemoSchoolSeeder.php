@@ -2,11 +2,15 @@
 
 namespace Database\Seeders;
 
+use App\Enums\AbsenceReason;
 use App\Enums\AttendanceStatus;
 use App\Enums\Cycle;
+use App\Enums\JustificationStatus;
 use App\Enums\PaymentMethod;
 use App\Enums\Role;
+use App\Models\AbsenceJustification;
 use App\Models\AttendanceRecord;
+use App\Models\AttendanceSession;
 use App\Models\Classroom;
 use App\Models\Fee;
 use App\Models\Guardian;
@@ -183,24 +187,60 @@ class DemoSchoolSeeder extends Seeder
         }
     }
 
-    /** Appel du jour (jours ouvrés) : ~94 % de présents dont quelques retards. */
+    /**
+     * Appels des 10 derniers jours ouvrés (un appel par classe et par jour) : ~94 % de présents
+     * dont quelques retards. Les parents des absents et retards du jour ont été « prévenus »
+     * (SMS simulé), et quelques justificatifs attendent l'examen de la direction.
+     */
     private function seedAttendance($students, Carbon $today, User $teacher): void
     {
-        if ($today->isWeekend()) {
-            return;
+        $days = [];
+        for ($d = $today->copy(); count($days) < 10; $d->subDay()) {
+            if (! $d->isWeekend()) {
+                $days[] = $d->copy();
+            }
         }
 
-        foreach ($students as $student) {
-            $r = mt_rand(1, 1000);
-            $status = match (true) {
-                $student->is($this->absentToday) => AttendanceStatus::Absent,
-                $r <= 58 => AttendanceStatus::Absent,
-                $r <= 76 => AttendanceStatus::Retard,
-                default => AttendanceStatus::Present,
-            };
-            $record = new AttendanceRecord(['student_id' => $student->id, 'date' => $today, 'status' => $status]);
-            $record->recorded_by = $teacher->id;
-            $record->save();
+        $byClass = $students->groupBy('classroom_id');
+        foreach ($days as $day) {
+            foreach ($byClass as $classroomId => $classStudents) {
+                $session = new AttendanceSession;
+                $session->classroom_id = $classroomId;
+                $session->date = $day->toDateString();
+                $session->taken_by = $teacher->id;
+                $session->taken_at = $day->copy()->setTime(8, mt_rand(0, 25));
+                $session->save();
+
+                foreach ($classStudents as $student) {
+                    $r = mt_rand(1, 1000);
+                    $status = match (true) {
+                        $day->isSameDay($today) && $student->is($this->absentToday) => AttendanceStatus::Absent,
+                        $r <= 58 => AttendanceStatus::Absent,
+                        $r <= 76 => AttendanceStatus::Retard,
+                        default => AttendanceStatus::Present,
+                    };
+                    $record = new AttendanceRecord(['student_id' => $student->id, 'date' => $day, 'status' => $status]);
+                    $record->recorded_by = $teacher->id;
+                    $record->attendance_session_id = $session->id;
+                    if ($status->needsNotice()) {
+                        $record->parent_notified_at = $session->taken_at->copy()->addMinutes(1);
+                        $session->notified_count++;
+                    }
+                    $record->save();
+
+                    // Passé : environ un tiers des absences justifiées, quelques justificatifs en attente.
+                    if ($status->needsNotice() && ! $day->isSameDay($today)) {
+                        $j = mt_rand(1, 100);
+                        if ($j <= 38) {
+                            $justification = new AbsenceJustification(['reason' => $this->pick([AbsenceReason::Maladie->value, AbsenceReason::Maladie->value, AbsenceReason::Transport->value, AbsenceReason::Famille->value, AbsenceReason::RendezVousMedical->value])]);
+                            $justification->attendance_record_id = $record->id;
+                            $justification->status = $j <= 35 ? JustificationStatus::Acceptee : JustificationStatus::EnAttente;
+                            $justification->save();
+                        }
+                    }
+                }
+                $session->save();
+            }
         }
     }
 

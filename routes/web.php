@@ -50,3 +50,6 @@ Route::middleware('auth')->group(function () {
         Route::get('/recus/{receipt}', [ParentPayment::class, 'receipt'])->name('receipts.show');
     });
 });
+
+// Module « Appel dématérialisé ».
+require __DIR__.'/appel.php';
