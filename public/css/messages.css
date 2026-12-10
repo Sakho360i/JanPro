@@ -1,0 +1,44 @@
+/* JàngPro — module Messages / Communication parents. Complète app.css. */
+.count { display: inline-block; min-width: 20px; padding: 1px 6px; margin-left: 4px; border-radius: 99px; background: var(--yellow); color: var(--green-900); font-size: 11px; font-weight: 800; text-align: center; }
+.mobile-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 6px; }
+.mobile-links { display: flex; gap: 12px; align-items: center; font-size: 14px; }
+.mobile-links a { text-decoration: none; font-weight: 600; }
+.mobile-links .bell { font-size: 18px; }
+.threads { list-style: none; padding: 0; margin: 8px 0 0; }
+.threads li + li { border-top: 1px solid var(--line); }
+.thread { display: flex; justify-content: space-between; gap: 10px; padding: 12px 4px; color: var(--ink); text-decoration: none; }
+.thread:hover { background: #faf8f4; }
+.thread-main { display: grid; gap: 3px; min-width: 0; }
+.thread-main small { color: var(--muted); font-size: 13px; }
+.thread-main .preview { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.thread-meta { color: var(--muted); font-size: 12px; white-space: nowrap; text-align: right; }
+.thread.unread strong { color: var(--green-700); }
+.thread.unread .thread-main small.preview { color: var(--ink); font-weight: 600; }
+.bubbles { list-style: none; padding: 0; margin: 0; display: grid; gap: 10px; }
+.bubble { max-width: 85%; background: #f3f1ec; border-radius: 12px 12px 12px 3px; padding: 10px 12px; }
+.bubble.mine { justify-self: end; background: var(--green-100); border-radius: 12px 12px 3px 12px; }
+.bubble .who { font-size: 12px; color: var(--muted); margin-bottom: 4px; }
+.bubble .text, .card .text { font-size: 15px; line-height: 1.45; overflow-wrap: anywhere; }
+.bubble audio, .card audio { width: 100%; max-width: 320px; margin-top: 6px; }
+.bubble .meta { display: flex; gap: 6px; justify-content: flex-end; margin-top: 4px; }
+.bubble .meta .note { margin: 0; }
+.compose textarea, .compose select, .filters select { width: 100%; padding: 10px 12px; border: 1px solid var(--line); border-radius: 8px; font-size: 15px; font-family: inherit; background: #fff; }
+.compose .segmented { grid-template-columns: repeat(auto-fit, minmax(90px, 1fr)); }
+.choices { border: 0; padding: 0; margin: 14px 0 0; }
+.choices legend { font-size: 13px; font-weight: 600; margin-bottom: 6px; padding: 0; }
+.choice { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; font-weight: 500; margin: 0 0 6px; padding: 10px 12px; border: 1px solid var(--line); border-radius: 8px; background: #fff; cursor: pointer; }
+.choice small { color: var(--muted); font-weight: 400; }
+.vocal { margin-top: 14px; }
+.vocal summary { cursor: pointer; color: var(--green-700); font-weight: 600; font-size: 14px; }
+.vocal input[type=file] { margin-top: 8px; width: 100%; }
+.sms-count.over { color: var(--red-700); font-weight: 600; }
+.sms-preview { background: #f3f1ec; border-radius: 10px; padding: 10px 12px; font-size: 14px; }
+.spaced { margin-top: 18px; }
+.search-row { display: flex; gap: 8px; margin-top: 10px; }
+.filters { display: grid; grid-template-columns: repeat(6, 1fr); gap: 10px; align-items: end; margin-bottom: 8px; }
+.filters label { margin-top: 0; }
+.filters input { width: 100%; }
+.filters-go .btn { width: 100%; }
+.js .audience-pick { display: none; }
+.js .audience-pick.on { display: block; }
+@media (max-width: 900px) { .filters { grid-template-columns: 1fr 1fr; } }
