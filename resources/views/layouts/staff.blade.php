@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>@yield('title', 'JàngPro')</title>
+    <link rel="stylesheet" href="{{ asset('css/app.css') }}">
+</head>
+<body>
+<div class="app">
+    <aside class="sidebar">
+        <div class="brand"><span class="logo">J</span> JàngPro</div>
+        <nav class="nav">
+            @if (auth()->user()->isStaff())
+                <a href="{{ route('admin.dashboard') }}" @class(['active' => request()->routeIs('admin.dashboard')])>Tableau de bord</a>
+            @else
+                <a href="{{ route('enseignant.accueil') }}" @class(['active' => request()->routeIs('enseignant.*')])>Mes classes</a>
+            @endif
+            <a href="{{ route('students.index') }}" @class(['active' => request()->routeIs('students.*')])>Élèves et inscriptions</a>
+            @if (auth()->user()->isStaff())
+                <span class="soon">Scolarité et paiements <small>bientôt</small></span>
+            @endif
+            <span class="soon">Vie scolaire <small>bientôt</small></span>
+            <span class="soon">Notes et bulletins <small>bientôt</small></span>
+            <span class="soon">Messages <small>bientôt</small></span>
+            @if (auth()->user()->isStaff())
+                <span class="soon">Paramètres <small>bientôt</small></span>
+            @endif
+        </nav>
+        <div class="school">
+            {{ config('jangpro.school.name') }}<br>
+            {{ config('jangpro.school.city') }} · {{ \App\Models\SchoolYear::current()?->label }}
+            <form method="POST" action="{{ route('logout') }}" class="logout">
+                @csrf
+                <button type="submit">Se déconnecter ({{ auth()->user()->role->label() }})</button>
+            </form>
+        </div>
+    </aside>
+    <main>
+        @if (session('status'))
+            <div class="flash" role="status">{{ session('status') }}</div>
+        @endif
+        @yield('content')
+    </main>
+</div>
+</body>
+</html>

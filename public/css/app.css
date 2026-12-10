@@ -1,0 +1,86 @@
+/* JàngPro — styles du prototype (sans étape de build). */
+:root {
+  --green-900: #0f3a2c; --green-800: #134a38; --green-700: #0d6b47; --green-100: #e3f0e9;
+  --sand: #f5f2ec; --line: #e7e2d8; --ink: #1d1d1b; --muted: #6b6b66;
+  --red-700: #b3261e; --red-50: #fdf1ee; --yellow: #f2b632;
+  --wave: #1d8fe1; --om: #f07d00; --cash: #4f5b55;
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  color: var(--ink);
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--sand); }
+a { color: var(--green-700); }
+.app { display: grid; grid-template-columns: 230px 1fr; min-height: 100vh; }
+.sidebar { background: var(--green-900); color: #fff; padding: 20px 12px; display: flex; flex-direction: column; }
+.brand { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 18px; padding: 0 8px 24px; }
+.brand .logo { background: var(--yellow); color: var(--green-900); width: 30px; height: 30px; border-radius: 7px; display: grid; place-items: center; font-weight: 800; }
+.nav a, .nav span { display: block; color: #e6efe9; text-decoration: none; padding: 9px 10px; border-radius: 7px; font-size: 14px; margin-bottom: 2px; }
+.nav a.active { background: var(--green-800); color: #fff; font-weight: 600; }
+.nav span.soon { opacity: .55; }
+.nav span.soon small { font-size: 11px; margin-left: 4px; }
+.school { margin-top: auto; border-top: 1px solid rgba(255,255,255,.12); padding: 14px 8px 0; font-size: 12px; color: #cfe0d6; }
+.logout { margin-top: 10px; }
+.logout button { background: none; border: 0; color: #cfe0d6; padding: 0; cursor: pointer; font-size: 12px; text-decoration: underline; }
+main { padding: 24px 32px; max-width: 1180px; }
+.top { display: flex; justify-content: space-between; align-items: flex-end; margin-bottom: 18px; gap: 12px; flex-wrap: wrap; }
+.date { color: var(--muted); font-size: 13px; }
+h1 { margin: 4px 0 0; font-size: 28px; }
+h2 { font-size: 17px; margin: 0; }
+.btn { display: inline-block; border: 1px solid var(--line); background: #fff; color: var(--ink); padding: 9px 14px; border-radius: 8px; font-weight: 600; font-size: 13px; text-decoration: none; cursor: pointer; }
+.btn.primary { background: var(--green-700); border-color: var(--green-700); color: #fff; }
+.btn.small { padding: 5px 10px; font-size: 12px; border-color: var(--green-700); color: var(--green-700); }
+.btn[disabled] { opacity: .5; cursor: not-allowed; }
+.kpis { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 16px; }
+.card { background: #fff; border: 1px solid var(--line); border-radius: 12px; padding: 16px; }
+.card.alert { background: var(--red-50); border-color: #f3cfc6; }
+.kpi .label { font-size: 13px; color: var(--muted); }
+.card.alert .label, .card.alert .value, .card.alert .sub { color: var(--red-700); }
+.kpi .value { font-size: 32px; font-weight: 700; margin: 8px 0 4px; }
+.kpi .sub { font-size: 12px; color: var(--muted); }
+.kpi .sub.good { color: var(--green-700); }
+.grid-2 { display: grid; grid-template-columns: 1.65fr 1fr; gap: 12px; align-items: start; }
+.stack { display: grid; gap: 12px; }
+.card-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+table { width: 100%; border-collapse: collapse; font-size: 14px; }
+th { text-align: left; font-size: 11px; letter-spacing: .04em; text-transform: uppercase; color: var(--muted); background: #faf8f4; padding: 9px 8px; font-weight: 600; }
+td { padding: 11px 8px; border-top: 1px solid var(--line); }
+td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
+td.strong { font-weight: 600; }
+progress { width: 100%; height: 7px; appearance: none; border: 0; border-radius: 4px; background: #e9e5dc; overflow: hidden; }
+progress::-webkit-progress-bar { background: #e9e5dc; }
+progress::-webkit-progress-value { background: var(--green-700); border-radius: 4px; }
+progress::-moz-progress-bar { background: var(--green-700); }
+progress.wave::-webkit-progress-value { background: var(--wave); } progress.wave::-moz-progress-bar { background: var(--wave); }
+progress.orange_money::-webkit-progress-value { background: var(--om); } progress.orange_money::-moz-progress-bar { background: var(--om); }
+progress.especes::-webkit-progress-value { background: var(--cash); } progress.especes::-moz-progress-bar { background: var(--cash); }
+.method { margin-bottom: 12px; font-size: 14px; }
+.method .row { display: flex; justify-content: space-between; margin-bottom: 4px; }
+.todo { list-style: none; padding: 0; margin: 0; font-size: 14px; }
+.todo li { padding: 5px 0 5px 16px; position: relative; }
+.todo li::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: var(--yellow); position: absolute; left: 0; top: 11px; }
+.todo li.ok::before { background: var(--green-700); }
+.note { color: var(--muted); font-size: 12px; margin-top: 14px; }
+.flash { background: var(--green-100); border: 1px solid #bcdccb; padding: 10px 14px; border-radius: 8px; margin-bottom: 14px; font-size: 14px; }
+.badge { display: inline-block; padding: 2px 8px; border-radius: 99px; font-size: 12px; font-weight: 600; background: #eee; }
+.badge.paid { background: var(--green-100); color: var(--green-700); }
+.badge.late { background: var(--red-50); color: var(--red-700); }
+.badge.wait { background: #fff4d6; color: #8a6100; }
+/* Connexion */
+.auth { min-height: 100vh; display: grid; place-items: center; padding: 20px; }
+.auth .card { width: 100%; max-width: 380px; padding: 28px; }
+label { display: block; font-size: 13px; font-weight: 600; margin: 14px 0 6px; }
+input[type=email], input[type=password], input[type=search] { width: 100%; padding: 10px 12px; border: 1px solid var(--line); border-radius: 8px; font-size: 15px; }
+.error { color: var(--red-700); font-size: 13px; margin-top: 6px; }
+/* Mobile (parents, enseignants) */
+.mobile { max-width: 480px; margin: 0 auto; padding: 20px 16px 40px; }
+.mobile .card { margin-bottom: 12px; }
+.amount { font-size: 28px; font-weight: 700; }
+@media (max-width: 900px) {
+  .app { grid-template-columns: 1fr; }
+  .sidebar { flex-direction: row; flex-wrap: wrap; align-items: center; }
+  .nav { display: flex; flex-wrap: wrap; }
+  .school { display: none; }
+  .kpis, .grid-2 { grid-template-columns: 1fr 1fr; }
+  main { padding: 16px; }
+}
+@media (max-width: 560px) { .kpis, .grid-2 { grid-template-columns: 1fr; } }
