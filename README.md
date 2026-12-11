@@ -96,21 +96,58 @@ Tests : `php artisan test`.
     (motif + commentaire), modifiable tant qu'elle n'est pas acceptée. Les enseignants ne voient
     pas les motifs.
 
-## Sécurité et protection des données des élèves
+- **Inscriptions en ligne** (« Dossiers d'inscription », `/admin/inscriptions`) :
+  - *Formulaire public* (`/inscription`, sans compte, lien sur la page de connexion) : élève,
+    tuteur, année et classe souhaitées, pièces jointes facultatives (extrait de naissance,
+    bulletin, photo). Chaque demande reçoit un numéro de dossier (`INS-26-00012`).
+  - *Protection anti-abus* : 5 envois par heure et par adresse IP, champ piège invisible,
+    jeton chiffré qui refuse un envoi en moins de 4 s ou un formulaire de plus de 2 h,
+    5 dossiers en attente au plus par téléphone, 200 dossiers en ligne par jour, pas de
+    doublon (même élève, même année). Aucun SMS n'est envoyé à la soumission : le formulaire
+    ne peut pas servir à écrire à un numéro inconnu. L'adresse IP n'est gardée que hachée.
+  - *Pièces jointes* : PDF, JPEG ou PNG de 4 Mo au plus, type vérifié sur le contenu, stockées
+    sous un nom aléatoire sur le disque privé (`storage/app/private/inscriptions`), téléchargées
+    par la direction et le secrétariat seulement, toujours en pièce jointe.
+  - *File des dossiers* (direction et secrétariat) : en attente, validés, refusés ; recherche ;
+    alerte si un élève du même nom existe ; tuteurs déjà connus (même téléphone ou e-mail)
+    proposés au rattachement, pour que les frères et sœurs partagent un compte.
+    « + Nouvelle inscription » du tableau de bord ouvre le même formulaire côté guichet.
+  - *Validation* : crée la fiche élève et son matricule (`BAO-27-0001`), le tuteur, le compte
+    parent (lien d'activation par SMS simulé, valable 7 jours, le parent choisit son mot de
+    passe), affecte la classe et ajoute les **frais d'inscription** au module paiements
+    (guichet, Wave, Orange Money, relances). Pour l'année en cours, la classe s'applique tout de
+    suite ; pour l'année suivante, à la rentrée. Refus avec motif interne et SMS neutre.
+  - *Réinscriptions* (`/admin/reinscriptions`) : la direction ouvre l'année suivante (mêmes
+    classes et mensualités, ou `php artisan jangpro:preparer-annee`), puis le secrétariat crée
+    les dossiers classe par classe (niveau supérieur proposé, redoublement possible) ; le parent
+    peut aussi demander la réinscription de ses enfants depuis son espace (`/parent/reinscriptions`).
+  - *Rentrée* : `php artisan jangpro:rentree 2027-2028` rend l'année courante et place chaque
+    élève validé dans sa nouvelle classe.
+  - *Frais d'inscription variables* : la direction fixe une grille par année et par niveau
+    (nouvel élève et réinscription, `/admin/inscriptions/frais`, reprise à l'ouverture de l'année
+    suivante) ; le montant prévu est proposé à la validation et reste modifiable pour chaque
+    dossier (0 = pas de frais). Le secrétariat consulte la grille sans la modifier.
+  - Réglages dans `config/inscriptions.php` (montants par défaut si la grille est vide).
 
-- Pas d'inscription publique : les comptes sont créés par l'école.
-- Un rôle par compte (`admin`, `secretariat`, `enseignant`, `parent`), non modifiable par
-  formulaire (pas d'assignation en masse).
-- Refus par défaut : middleware `role:` sur chaque groupe de routes, plus des policies
-  (`StudentPolicy`, `FeePolicy`) sur chaque fiche. Les listes passent par
-  `Student::visibleTo($user)`.
-- Un parent ne voit que les enfants rattachés à son compte ; un enseignant ne voit que les
-  élèves de ses classes, sans téléphone des tuteurs ni situation financière.
-- Connexion limitée à 5 essais par 15 min, comptes désactivables, session régénérée,
-  sessions chiffrées, en-têtes de sécurité (CSP stricte, anti-iframe, `no-store` sur les pages connectées).
-- Le seeder de démonstration refuse de tourner en production.
-- Chaque règle d'accès est couverte par un test (`tests/Feature/AccessControlTest.php`,
-  `tests/Feature/AttendanceModuleTest.php` pour l'appel).
+- **Messages / Communication parents** :
+  - *Conversations* (`/messages`, tous les rôles) : un fil = un tuteur, un enfant, et la direction
+    ou un enseignant. Le parent écrit à la direction ou à un enseignant de la classe de son enfant ;
+    l'enseignant aux parents de ses élèves ; la direction et le secrétariat à tous. Texte et/ou
+    **message vocal** (fichier du dictaphone du téléphone, disque privé, lu après contrôle d'accès).
+    Messages « Lu », non lus en gras.
+  - *Canal* : l'école peut prévenir aussi par SMS ou WhatsApp (simulés, via `MessageGateway`).
+    Si le parent a l'application, le SMS n'est qu'une alerte (le contenu reste dans l'app) ; sans
+    compte, le texte part par SMS et doit tenir en 2 SMS.
+  - *Annonces* (`/admin/annonces`, bouton « Envoyer un message » du tableau de bord) : toute
+    l'école, un niveau ou une classe ; application toujours, SMS et WhatsApp en option avec une
+    version courte (compteur de caractères, ç/ê/ô remplacés pour rester à 160 caractères par SMS).
+    Un SMS par famille, même avec plusieurs enfants. Suivi : familles, lus dans l'app, SMS envoyés.
+  - *Cloche* : notifications dans l'application (nouveau message, nouvelle annonce), pour les
+    parents (en haut de l'écran mobile) et pour l'école (menu « Notifications »).
+  - *Historique des envois* (`/admin/envois`) : tous les SMS / WhatsApp / appels (relances, reçus,
+    absences, annonces, messages), filtres par canal, motif, dates, élève ou numéro.
+  - Réglages dans `config/messages.php` (signature SMS, 2 SMS au plus, taille des vocaux).
+
 - **Cantine** (`routes/cantine.php`, `config/cantine.php`) :
   - *Direction et secrétariat* (`/admin/cantine`) : menus de la semaine (entrée, plat, dessert,
     allergènes) publiés pour les parents, élèves inscrits et leurs allergies, repas du jour par
@@ -125,12 +162,41 @@ Tests : `php artisan test`.
   - *Parent* (`/parent/cantine`) : menus de la semaine, repas pris ce mois-ci, forfait du mois,
     inscription ou arrêt (effet au 1er du mois suivant), allergies à signaler.
 
+## Sécurité et protection des données des élèves
+
+- Pas de création de compte publique : le formulaire de pré-inscription crée un dossier, pas
+  un compte. Le compte parent n'existe qu'après validation par l'école.
+- Un rôle par compte (`admin`, `secretariat`, `enseignant`, `parent`), non modifiable par
+  formulaire (pas d'assignation en masse).
+- Refus par défaut : middleware `role:` sur chaque groupe de routes, plus des policies
+  (`StudentPolicy`, `FeePolicy`) sur chaque fiche. Les listes passent par
+  `Student::visibleTo($user)`.
+- Un parent ne voit que les enfants rattachés à son compte ; un enseignant ne voit que les
+  élèves de ses classes, sans téléphone des tuteurs ni situation financière.
+- Connexion limitée à 5 essais par 15 min, comptes désactivables, session régénérée,
+  sessions chiffrées, en-têtes de sécurité (CSP stricte, anti-iframe, `no-store` sur les pages connectées).
+- Le seeder de démonstration refuse de tourner en production.
+- Chaque règle d'accès est couverte par un test (`tests/Feature/AccessControlTest.php`,
+  `tests/Feature/AttendanceModuleTest.php` pour l'appel, `tests/Feature/MessagesModuleTest.php`
+  pour les messages).
+- Messages : un parent ne voit que les fils et annonces de ses enfants (accès perdu si l'enfant
+  n'est plus rattaché) ; un enseignant ne voit que ses fils, pour des élèves de ses classes, sans
+  téléphone des tuteurs ; le secrétariat voit les fils de la direction ; la direction voit tout,
+  mais lit les fils des enseignants sans pouvoir y répondre. Un parent ne peut pas déclencher de SMS.
+
 ## Points à trancher avec l'école
 
 - Règle d'échéance : la mensualité est exigible le **15 du mois** (`config/jangpro.php`),
   en attendant la règle réelle (les maquettes ne sont pas cohérentes sur ce point).
 - Montants par niveau : provisoires (25 000 FCFA à l'élémentaire, 35 000 à 50 000 au-delà).
-- Liste « À faire aujourd'hui » : exemple statique, à relier aux futurs modules.
+- Liste « À faire aujourd'hui » : seule la ligne des pré-inscriptions est réelle.
+- Inscriptions : montants par défaut 20 000 FCFA (nouvel élève) et 10 000 FCFA (réinscription)
+  tant que la direction n'a pas rempli la grille, frais à payer sous 15 jours ; e-mail obligatoire en ligne pour créer
+  l'espace parent (connexion par téléphone à étudier) ; durée de conservation des pièces des
+  dossiers refusés ; ajout d'un CAPTCHA (Cloudflare Turnstile) si le spam apparaît malgré les
+  protections. Le jeton du lien d'activation est masqué dans l'historique des envois (le
+  personnel ne peut pas activer un compte à la place du parent) ; le log technique du pilote
+  simulé, lui, contient le SMS complet.
 - Relances : J+5 et J+10 comptés depuis l'échéance (le 20 et le 25 du mois avec l'échéance au 15),
   envois en semaine seulement. À confirmer.
 - Paiement parent : le parent règle la totalité du reste dû (pas de paiement partiel en ligne).
@@ -151,8 +217,14 @@ Tests : `php artisan test`.
   inscription ou arrêt par le parent au 1er du mois suivant ; pointage par le secrétariat ;
   pas de repas « au ticket » pour les non-inscrits.
 
+- Messages (provisoire) : la direction lit tous les fils (y compris ceux des enseignants, en lecture
+  seule) ; le secrétariat seulement ceux de la direction. Annonces réservées à la direction et au
+  secrétariat (pas aux enseignants). SMS signés « Les Baobabs », 2 SMS au plus. Message vocal :
+  fichier enregistré sur le téléphone (pas d'enregistrement dans le navigateur, le micro reste bloqué
+  par les en-têtes de sécurité). Envoi des annonces synchrone (à passer en file d'attente avec un vrai
+  fournisseur SMS).
+
 ## Modules à venir
 
-Inscriptions en ligne, communication
-parents, cahier de textes,
+Cahier de textes,
 emplois du temps.

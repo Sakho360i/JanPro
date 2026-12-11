@@ -5,6 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>@yield('title', 'JàngPro')</title>
     <link rel="stylesheet" href="{{ asset('css/app.css') }}">
+    <link rel="stylesheet" href="{{ asset('css/messages.css') }}">
 </head>
 <body>
 <div class="app">
@@ -17,6 +18,9 @@
                 <a href="{{ route('enseignant.accueil') }}" @class(['active' => request()->routeIs('enseignant.*')])>Mes classes</a>
             @endif
             <a href="{{ route('students.index') }}" @class(['active' => request()->routeIs('students.*')])>Élèves et inscriptions</a>
+            @if (auth()->user()->isStaff())
+                <a href="{{ route('admin.inscriptions.index') }}" @class(['active' => request()->routeIs('admin.inscriptions.*', 'admin.reinscriptions.*')])>Dossiers d'inscription</a>
+            @endif
             @if (auth()->user()->isStaff())
                 <a href="{{ route('admin.payments.index') }}" @class(['active' => request()->routeIs('admin.payments.*', 'admin.receipts.*')])>Scolarité et paiements</a>
             @endif
@@ -33,7 +37,13 @@
             @if (auth()->user()->isStaff())
                 <a href="{{ route('admin.cantine.index') }}" @class(['active' => request()->routeIs('admin.cantine.*')])>Cantine</a>
             @endif
-            <span class="soon">Messages <small>bientôt</small></span>
+            @php($unreadNotifications = auth()->user()->unreadNotifications()->count())
+            <a href="{{ route('messages.index') }}" @class(['active' => request()->routeIs('messages.*')])>Messages</a>
+            <a href="{{ route('notifications.index') }}" @class(['active' => request()->routeIs('notifications.*')])>Notifications @if ($unreadNotifications)<b class="count" aria-label="{{ $unreadNotifications }} non lues">{{ $unreadNotifications }}</b>@endif</a>
+            @if (auth()->user()->isStaff())
+                <a href="{{ route('admin.annonces.index') }}" @class(['active' => request()->routeIs('admin.annonces.*', 'annonces.*')])>Annonces</a>
+                <a href="{{ route('admin.envois') }}" @class(['active' => request()->routeIs('admin.envois')])>Historique des envois</a>
+            @endif
             @if (auth()->user()->isStaff())
                 <span class="soon">Paramètres <small>bientôt</small></span>
             @endif

@@ -11,8 +11,9 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Carbon;
 
 /**
- * Somme due par un élève pour un mois (période AAAA-MM) : la mensualité, ou le
- * forfait cantine du mois (kind = cantine). La nature n'est pas assignable en
+ * Somme due par un élève pour un mois (période AAAA-MM) : la mensualité, les
+ * frais d'inscription (kind = inscription, période = mois de la validation) ou
+ * le forfait cantine du mois (kind = cantine). La nature n'est pas assignable en
  * masse : elle vaut « mensualite » par défaut.
  * Statut : payée si les paiements couvrent le montant, en retard si l'échéance
  * est dépassée, sinon en attente.
@@ -33,12 +34,16 @@ class Fee extends Model
         return $this->kind === FeeKind::Mensualite;
     }
 
-    /** Libellé lisible : « décembre 2026 » ou « Cantine décembre 2026 ». */
+    /** Libellé lisible : « décembre 2026 », « Frais d'inscription (déc. 2026) » ou « Cantine décembre 2026 ». */
     public function label(): string
     {
-        $month = Carbon::createFromFormat('!Y-m', $this->period)->locale('fr')->isoFormat('MMMM YYYY');
+        $month = Carbon::createFromFormat('!Y-m', $this->period)->locale('fr');
 
-        return $this->isTuition() ? $month : $this->kind->label().' '.$month;
+        return match ($this->kind) {
+            FeeKind::Mensualite => $month->isoFormat('MMMM YYYY'),
+            FeeKind::Inscription => "Frais d'inscription (".$month->isoFormat('MMM YYYY').')',
+            default => $this->kind->label().' '.$month->isoFormat('MMMM YYYY'),
+        };
     }
 
     public function scopeTuition(Builder $query): Builder

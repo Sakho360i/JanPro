@@ -3,6 +3,7 @@
 namespace App\Services;
 
 use App\Contracts\MessageGateway;
+use App\Enums\FeeKind;
 use App\Enums\MessageChannel;
 use App\Models\Fee;
 use App\Models\PaymentReminder;
@@ -205,6 +206,16 @@ class ReminderService
         $amount = Fcfa::format($fee->balance());
         // « la mensualité de décembre 2026 » ou « la cantine de décembre 2026 ».
         $what = ($fee->isTuition() ? 'mensualité' : 'cantine')." {$ofMonth}";
+
+        if ($fee->kind === FeeKind::Inscription) {
+            // Frais d'inscription : même circuit de relance, autre libellé.
+            if ($channel === MessageChannel::Appel) {
+                return "À appeler : frais d'inscription de {$student->full_name} impayés ({$amount} FCFA).";
+            }
+
+            return "{$school} : rappel, les frais d'inscription de {$student->first_name} ({$amount} FCFA) sont à régler avant le "
+                .$fee->due_on->format('d/m').'. Payez par Wave, Orange Money ou au secrétariat : '.route('parent.accueil');
+        }
 
         if ($channel === MessageChannel::Appel) {
             return "À appeler : {$what} de {$student->full_name} impayée ({$amount} FCFA).";
