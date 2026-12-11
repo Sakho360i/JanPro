@@ -11,6 +11,7 @@ use App\Models\Guardian;
 use App\Models\SchoolYear;
 use App\Models\Student;
 use App\Models\User;
+use App\Support\ImageSanitizer;
 use App\Support\Phone;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
@@ -27,7 +28,15 @@ class ApplicationIntake
     /** Règles communes au formulaire public et au formulaire du secrétariat. */
     public function rules(bool $emailRequired): array
     {
-        $upload = ['nullable', 'file', 'max:'.config('inscriptions.uploads.max_kb'), 'mimes:'.implode(',', config('inscriptions.uploads.mimes'))];
+        $upload = ['nullable', 'file', 'max:'.config('inscriptions.uploads.max_kb'), 'mimes:'.implode(',', config('inscriptions.uploads.mimes')),
+            // Une « photo » doit être une vraie image : un fichier piégé avec un en-tête d'image est refusé.
+            function (string $attribute, mixed $file, \Closure $fail) {
+                if ($file instanceof UploadedFile && in_array($file->getMimeType(), ImageSanitizer::MIMES, true)
+                    && ! ImageSanitizer::isDecodable($file->getRealPath())) {
+                    $fail('Image illisible ou abîmée : envoyez une autre photo ou un PDF.');
+                }
+            },
+        ];
 
         return [
             'school_year_id' => ['required', 'integer', Rule::in($this->years->open()->pluck('id')->all())],
@@ -190,6 +199,10 @@ class ApplicationIntake
     private function storeDocument(EnrolmentApplication $application, EnrolmentDocumentKind $kind, UploadedFile $file): string
     {
         $disk = config('inscriptions.uploads.disk');
+        // Photos réécrites : plus de code caché ni de position GPS dans le fichier gardé.
+        if (in_array($file->getMimeType(), ImageSanitizer::MIMES, true) && ! ImageSanitizer::reencode($file->getRealPath())) {
+            throw ValidationException::withMessages(['documents.'.$kind->value => 'Image illisible ou abîmée : envoyez une autre photo ou un PDF.']);
+        }
         // Nom aléatoire et extension déduite du contenu, jamais du nom envoyé.
         $extension = $file->guessExtension() === 'jpeg' ? 'jpg' : $file->guessExtension();
         $path = $file->storeAs('inscriptions/'.$application->id, Str::random(40).'.'.$extension, $disk);

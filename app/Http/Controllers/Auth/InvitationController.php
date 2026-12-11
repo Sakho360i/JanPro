@@ -7,6 +7,7 @@ use App\Models\User;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Password;
+use Illuminate\Support\Str;
 use Illuminate\Validation\Rules\Password as PasswordRule;
 use Illuminate\View\View;
 
@@ -28,6 +29,7 @@ class InvitationController extends Controller
 
         $status = Password::broker('invitations')->reset($data, function (User $user, string $password) {
             $user->password = $password;
+            $user->setRememberToken(Str::random(60)); // invalide les anciens « rester connecté »
             $user->save();
         });
 

@@ -194,7 +194,9 @@ class GradesModuleTest extends TestCase
         $this->teacher->is_active = false;
         $this->teacher->save();
 
-        $this->actingAs($this->teacher)->get(route('enseignant.evaluations.show', $e))->assertForbidden();
+        // Session déjà ouverte : le compte est déconnecté à la requête suivante.
+        $this->actingAs($this->teacher)->get(route('enseignant.evaluations.show', $e))->assertRedirect(route('login'));
+        $this->assertGuest();
     }
 
     public function test_only_teachers_reach_grade_entry(): void
