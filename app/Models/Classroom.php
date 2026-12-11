@@ -34,4 +34,15 @@ class Classroom extends Model
     {
         return $this->belongsToMany(User::class, 'classroom_teacher')->withPivot('subject');
     }
+
+    /** Matières enseignées dans la classe (module notes). */
+    public function subjects(): BelongsToMany
+    {
+        return $this->belongsToMany(Subject::class, 'classroom_subject')->withPivot('id', 'coefficient', 'teacher_id');
+    }
+
+    public function timetableSlots(): HasMany
+    {
+        return $this->hasMany(TimetableSlot::class);
+    }
 }

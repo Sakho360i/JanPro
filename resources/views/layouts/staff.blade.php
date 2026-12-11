@@ -34,6 +34,11 @@
                 <a href="{{ route('enseignant.appel.index') }}" @class(['active' => request()->routeIs('enseignant.appel.*')])><x-icon name="shield"/>Faire l'appel</a>
                 <a href="{{ route('enseignant.notes') }}" @class(['active' => request()->routeIs('enseignant.notes', 'enseignant.evaluations.*')])><x-icon name="book"/>Saisie des notes</a>
             @endif
+            @if ($isStaff)
+                <a href="{{ route('admin.emplois.index') }}" @class(['active' => request()->routeIs('admin.emplois.*')])><x-icon name="calendar"/>Emplois du temps</a>
+            @else
+                <a href="{{ route('enseignant.emploi') }}" @class(['active' => request()->routeIs('enseignant.emploi')])><x-icon name="calendar"/>Mon emploi du temps</a>
+            @endif
             <a href="{{ route('messages.index') }}" @class(['active' => request()->routeIs('messages.*')])><x-icon name="chat"/>Messages</a>
             <a href="{{ route('notifications.index') }}" @class(['active' => request()->routeIs('notifications.*')])><x-icon name="bell"/>Notifications @if ($unreadNotifications)<b class="count" aria-label="{{ $unreadNotifications }} non lues">{{ $unreadNotifications }}</b>@endif</a>
             @if ($isStaff)
