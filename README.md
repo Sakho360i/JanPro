@@ -30,6 +30,17 @@ Puis ouvrir http://localhost:8000. Comptes de démonstration (mot de passe : val
 
 Tests : `php artisan test`.
 
+## Démo en ligne (Render)
+
+Pour montrer le prototype sans installation : `Dockerfile`, `deploy/demo-start.sh` et
+`render.yaml` lancent l'application avec `APP_ENV=demo`. À chaque démarrage, la base SQLite
+est recréée avec les données fictives et les comptes ci-dessus. Les données saisies pendant
+la démo sont donc perdues au redémarrage (l'offre gratuite de Render met le service en veille
+après 15 min sans visite ; le réveil prend environ une minute).
+`TRUSTED_PROXIES=*` fait confiance au proxy HTTPS de l'hébergeur.
+
+Ce montage est réservé à la démonstration : base SQLite éphémère, servie par FrankenPHP.
+
 ## Ce qui est en place
 
 - **Modèles** : années scolaires, classes (cycle élémentaire /10, collège et lycée /20),
