@@ -37,6 +37,11 @@
             @if (auth()->user()->isStaff())
                 <a href="{{ route('admin.cantine.index') }}" @class(['active' => request()->routeIs('admin.cantine.*')])>Cantine</a>
             @endif
+            @if (auth()->user()->isStaff())
+                <a href="{{ route('admin.emplois.index') }}" @class(['active' => request()->routeIs('admin.emplois.*')])>Emplois du temps</a>
+            @else
+                <a href="{{ route('enseignant.emploi') }}" @class(['active' => request()->routeIs('enseignant.emploi')])>Mon emploi du temps</a>
+            @endif
             @php($unreadNotifications = auth()->user()->unreadNotifications()->count())
             <a href="{{ route('messages.index') }}" @class(['active' => request()->routeIs('messages.*')])>Messages</a>
             <a href="{{ route('notifications.index') }}" @class(['active' => request()->routeIs('notifications.*')])>Notifications @if ($unreadNotifications)<b class="count" aria-label="{{ $unreadNotifications }} non lues">{{ $unreadNotifications }}</b>@endif</a>
