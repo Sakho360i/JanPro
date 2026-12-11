@@ -41,7 +41,10 @@ class AdminDashboardTest extends TestCase
             ->assertSee('Moussa Sarr')
             ->assertSee('75'."\u{202F}".'000')
             ->assertSee('Wave')
-            ->assertSee('Orange Money');
+            ->assertSee('Orange Money')
+            ->assertSee('Activités récentes')
+            ->assertSee('Gérer la cantine')
+            ->assertSee('Rechercher un élève');
     }
 
     public function test_demo_parent_sees_awa_and_ibou(): void
