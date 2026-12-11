@@ -45,7 +45,7 @@ class TimetableController extends Controller
             'expected' => $classes->sum('expected'),
             'withoutTeacher' => $classes->sum('without_teacher'),
             'teachers' => User::where('role', Role::Enseignant)->count(),
-            'open' => Timetable::openCount(),
+            'open' => Timetable::regularOpenCount(),
         ]);
     }
 
@@ -173,7 +173,7 @@ class TimetableController extends Controller
         $year = SchoolYear::current();
         $rooms = Room::orderBy('name')->withCount(['timetableSlots as hours' => fn ($q) => $q->ofYear($year)])->get();
 
-        return view('admin.emplois.salles', ['rooms' => $rooms, 'open' => Timetable::openCount()]);
+        return view('admin.emplois.salles', ['rooms' => $rooms, 'open' => Timetable::regularOpenCount()]);
     }
 
     public function room(Room $room): View

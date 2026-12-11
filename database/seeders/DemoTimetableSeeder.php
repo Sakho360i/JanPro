@@ -210,7 +210,7 @@ class DemoTimetableSeeder extends Seeder
         $candidates = [];
         foreach (array_keys(Timetable::days()) as $d) {
             foreach (array_keys(Timetable::periods()) as $p) {
-                if (! Timetable::isOpen($d, $p)) {
+                if (Timetable::isOptional($d) || ! Timetable::isOpen($d, $p)) {
                     continue;
                 }
                 $periods = [$p];

@@ -6,7 +6,14 @@
 */
 return [
     // Jours de classe (ISO : 1 = lundi … 6 = samedi).
-    'days' => [1 => 'Lundi', 2 => 'Mardi', 3 => 'Mercredi', 4 => 'Jeudi', 5 => 'Vendredi'],
+    'days' => [1 => 'Lundi', 2 => 'Mardi', 3 => 'Mercredi', 4 => 'Jeudi', 5 => 'Vendredi', 6 => 'Samedi'],
+
+    /*
+    | Jours facultatifs : ouverts à la saisie mais vides par défaut (le samedi
+    | matin, selon les besoins). Masqués chez l'enseignant et le parent tant
+    | qu'aucun cours n'y est placé ; ignorés par le jeu de démonstration.
+    */
+    'optional_days' => [6],
 
     /*
     | Créneaux d'une heure. « half » regroupe les créneaux d'une même demi-journée :
@@ -29,8 +36,8 @@ return [
         4 => 'Pause déjeuner · 12 h 15 – 15 h',
     ],
 
-    // Créneaux sans cours : mercredi après-midi libre.
-    'closed' => [3 => [5, 6]],
+    // Créneaux sans cours : mercredi et samedi après-midi.
+    'closed' => [3 => [5, 6], 6 => [5, 6]],
 
     // Durée maximale d'une séance, en créneaux.
     'max_duration' => 2,

@@ -16,7 +16,7 @@
     <div class="card kpi"><div class="label">Heures placées</div><div class="value">{{ $placed }}</div><div class="sub">sur {{ $expected }} prévues par semaine</div></div>
     <div @class(['card', 'kpi', 'alert' => $expected > $placed])><div class="label">Heures à placer</div><div class="value">{{ max(0, $expected - $placed) }}</div><div class="sub">toutes classes confondues</div></div>
     <div @class(['card', 'kpi', 'alert' => $withoutTeacher > 0])><div class="label">Sans enseignant</div><div class="value">{{ $withoutTeacher }}</div><div class="sub">heure(s) avec enseignant à affecter</div></div>
-    <div class="card kpi"><div class="label">Créneaux par semaine</div><div class="value">{{ $open }}</div><div class="sub">{{ $teachers }} enseignants</div></div>
+    <div class="card kpi"><div class="label">Créneaux par semaine</div><div class="value">{{ $open }}</div><div class="sub">du lundi au vendredi, + samedi matin facultatif · {{ $teachers }} enseignants</div></div>
 </div>
 
 <section class="card">

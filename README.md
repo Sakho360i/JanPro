@@ -251,7 +251,8 @@ Ce montage est réservé à la démonstration : base SQLite éphémère, servie 
 
 - Emplois du temps (provisoire, `config/emplois.php`) : cours du lundi au vendredi, séances
   d'une heure (8 h – 10 h, récréation, 10 h 15 – 12 h 15, puis 15 h – 17 h), mercredi après-midi
-  libre, pas de samedi ; séances de 2 heures au plus, dans une même demi-journée ; volumes horaires
+  libre ; samedi matin facultatif (demandé par l'école le 11/12 : ouvert à la saisie, vide par
+  défaut, masqué chez l'enseignant et le parent tant qu'aucun cours n'y est placé) ; séances de 2 heures au plus, dans une même demi-journée ; volumes horaires
   hebdomadaires de démonstration (ex. 5 h de français et de maths au collège) ; semaine type unique
   (pas de semaines A/B ni de changements ponctuels) ; la direction et le secrétariat peuvent tous
   deux modifier les grilles ; l'enseignant d'une heure peut différer de celui qui saisit les notes.

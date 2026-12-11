@@ -167,6 +167,21 @@ class TimetableModuleTest extends TestCase
         $this->assertSame(0, TimetableSlot::count());
     }
 
+    public function test_saturday_morning_is_optional_and_hidden_until_used(): void
+    {
+        $this->place($this->quatrieme, ['jour' => 6, 'creneau' => 5])->assertSessionHasErrors('creneau'); // samedi après-midi
+        $this->actingAs($this->admin)->get(route('admin.emplois.classe', $this->quatrieme))->assertSee('Samedi')->assertSee('facultatif');
+
+        $this->place($this->quatrieme, ['jour' => 1, 'creneau' => 1]);
+        $this->actingAs($this->toure)->get(route('enseignant.emploi'))->assertOk()->assertDontSee('Samedi');
+        $parent = $this->parent();
+        $this->actingAs($parent)->get(route('parent.emploi'))->assertDontSee('Samedi');
+
+        $this->place($this->quatrieme, ['jour' => 6, 'creneau' => 1])->assertSessionHasNoErrors();
+        $this->actingAs($this->toure)->get(route('enseignant.emploi'))->assertSee('Samedi');
+        $this->actingAs($parent)->get(route('parent.emploi'))->assertSee('Samedi');
+    }
+
     public function test_removing_a_lesson_and_deleting_a_room(): void
     {
         $this->place($this->quatrieme, ['jour' => 5, 'creneau' => 6]);

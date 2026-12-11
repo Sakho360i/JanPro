@@ -14,7 +14,7 @@
     <section class="card"><p>Aucun cours ne vous est encore attribué. La direction construit les emplois du temps.</p></section>
 @else
     <section class="card tt-desktop">
-        @include('emplois._grid', ['grid' => $grid, 'mode' => 'enseignant', 'todayDay' => $todayDay])
+        @include('emplois._grid', ['grid' => $grid, 'mode' => 'enseignant', 'todayDay' => $todayDay, 'hideEmptyOptional' => true])
     </section>
     <section class="card tt-mobile">
         @include('emplois._days', ['grid' => $grid, 'mode' => 'enseignant', 'todayDay' => $todayDay])

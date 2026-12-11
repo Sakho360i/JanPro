@@ -1,11 +1,12 @@
 {{--
     Grille hebdomadaire. Paramètres :
     $grid (Timetable::grid), $mode = classe | enseignant | salle,
+    $hideEmptyOptional (facultatif) = masquer le samedi s'il est vide,
     $cellUrl (facultatif) = fn (jour, créneau) => URL de saisie,
     $todayDay (facultatif), $selected (facultatif) = [jour, créneau].
 --}}
 @use('App\Services\Timetable\Timetable')
-@php($days = Timetable::days())
+@php($days = Timetable::visibleDays($grid, $hideEmptyOptional ?? false))
 @php($breaks = config('emplois.breaks', []))
 @php($cellUrl ??= null)
 @php($todayDay ??= null)
@@ -16,7 +17,7 @@
         <tr>
             <th class="tt-hour"><span class="sr-only">Horaire</span></th>
             @foreach ($days as $d => $label)
-                <th scope="col" @class(['today' => $d === $todayDay])>{{ $label }}</th>
+                <th scope="col" @class(['today' => $d === $todayDay, 'optional' => Timetable::isOptional($d)])>{{ $label }}@if (Timetable::isOptional($d))<small class="tt-opt">facultatif</small>@endif</th>
             @endforeach
         </tr>
     </thead>

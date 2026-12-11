@@ -69,3 +69,7 @@ form.inline { display: inline; }
     .tt-layout { display: block; }
     .tt { min-width: 0; }
 }
+.tt th.optional { background: #f4f1ea; }
+.tt-opt { display: block; font-size: 10px; font-weight: 400; text-transform: none; letter-spacing: 0; }
+.tt-lesson strong { font-size: 12.5px; hyphens: auto; overflow-wrap: anywhere; }
+.tt { min-width: 720px; }

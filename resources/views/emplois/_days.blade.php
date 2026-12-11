@@ -2,7 +2,7 @@
 @use('App\Services\Timetable\Timetable')
 @php($todayDay ??= null)
 @php($openDay = $todayDay ?? array_key_first(Timetable::days()))
-@foreach (Timetable::days() as $d => $label)
+@foreach (Timetable::visibleDays($grid, true) as $d => $label)
     @php($lessons = collect($grid[$d])->filter(fn ($c) => $c['slot'] && ! $c['hidden']))
     <details @class(['tt-day', 'today' => $d === $todayDay]) @if ($d === $openDay) open @endif>
         <summary><h3>{{ $label }} @if ($d === $todayDay)<span class="badge paid">Aujourd'hui</span>@endif <small class="note">{{ $lessons->sum('span') }} h</small></h3></summary>

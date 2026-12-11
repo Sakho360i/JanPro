@@ -31,7 +31,7 @@
 
 <div class="tt-layout">
     <section class="card">
-        <div class="card-head"><h2>Semaine type</h2><span class="note tight">Cliquez sur un créneau pour placer ou modifier un cours.</span></div>
+        <div class="card-head"><h2>Semaine type</h2><span class="note tight">Cliquez sur un créneau pour placer ou modifier un cours. Le samedi matin est facultatif.</span></div>
         @include('emplois._grid', [
             'grid' => $grid,
             'mode' => 'classe',

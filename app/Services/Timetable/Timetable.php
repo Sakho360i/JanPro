@@ -23,6 +23,36 @@ class Timetable
         return config('emplois.periods');
     }
 
+    public static function isOptional(int $weekday): bool
+    {
+        return in_array($weekday, config('emplois.optional_days', []), true);
+    }
+
+    /**
+     * Jours à afficher : les jours facultatifs sans aucun cours sont masqués
+     * si $hideEmptyOptional (vues enseignant et parent).
+     *
+     * @return array<int, string>
+     */
+    public static function visibleDays(array $grid, bool $hideEmptyOptional): array
+    {
+        return array_filter(self::days(), fn ($label, $d) => ! $hideEmptyOptional || ! self::isOptional($d)
+            || collect($grid[$d] ?? [])->contains(fn ($c) => $c['slot'] !== null), ARRAY_FILTER_USE_BOTH);
+    }
+
+    /** Nombre de créneaux de cours hors jours facultatifs. */
+    public static function regularOpenCount(): int
+    {
+        $n = 0;
+        foreach (array_keys(self::days()) as $d) {
+            foreach (array_keys(self::periods()) as $p) {
+                $n += ! self::isOptional($d) && self::isOpen($d, $p) ? 1 : 0;
+            }
+        }
+
+        return $n;
+    }
+
     public static function isOpen(int $weekday, int $period): bool
     {
         return isset(self::days()[$weekday], self::periods()[$period])

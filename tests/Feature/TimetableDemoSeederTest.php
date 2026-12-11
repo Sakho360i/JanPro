@@ -28,8 +28,9 @@ class TimetableDemoSeederTest extends TestCase
                 ->groupBy($col, 'weekday', 'period')->havingRaw('count(*) > 1')->count();
             $this->assertSame(0, $dupes, "conflit sur $col");
         }
-        // Aucun cours le mercredi après-midi.
+        // Aucun cours le mercredi après-midi ; samedi vide par défaut.
         $this->assertSame(0, TimetableSlot::where('weekday', 3)->whereIn('period', [5, 6])->count());
+        $this->assertSame(0, TimetableSlot::where('weekday', 6)->count());
         // Tout est placé sauf l'heure volontairement laissée.
         $expected = Classroom::all()->sum(fn ($c) => array_sum(Timetable::weeklyHours($c)));
         $this->assertSame($expected - 1, TimetableSlot::count());
