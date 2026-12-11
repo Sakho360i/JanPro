@@ -1,0 +1,15 @@
+# Démo en ligne de JàngPro sur Render (offre gratuite). Données fictives uniquement.
+services:
+  - type: web
+    name: jangpro-demo
+    runtime: docker
+    plan: free
+    region: frankfurt
+    healthCheckPath: /up
+    envVars:
+      - key: APP_URL
+        sync: false
+      - key: TRUSTED_PROXIES
+        value: "*"
+      - key: DEMO_PASSWORD
+        value: demo-baobabs-2026
