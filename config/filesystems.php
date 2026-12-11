@@ -33,7 +33,8 @@ return [
         'local' => [
             'driver' => 'local',
             'root' => storage_path('app/private'),
-            'serve' => true,
+            // Jamais servi par adresse : vocaux et pièces passent par des contrôleurs qui vérifient les droits.
+            'serve' => false,
             'throw' => false,
             'report' => false,
         ],
