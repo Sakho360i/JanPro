@@ -45,9 +45,9 @@ class TuitionBoard
         $inner = Student::query()
             ->leftJoin('classrooms', 'classrooms.id', '=', 'students.classroom_id')
             ->select('students.*', 'classrooms.name as classroom_name')
-            ->selectRaw('(select f.id from fees f where f.student_id = students.id and f.period = ?) as current_fee_id', [$period])
-            ->selectRaw('(select f.amount from fees f where f.student_id = students.id and f.period = ?) as current_amount', [$period])
-            ->selectRaw("(select coalesce(sum($paidOf), 0) from fees f where f.student_id = students.id and f.period = ?) as current_paid", [$period])
+            ->selectRaw('(select f.id from fees f where f.student_id = students.id and f.kind = ? and f.period = ?) as current_fee_id', ['mensualite', $period])
+            ->selectRaw('(select f.amount from fees f where f.student_id = students.id and f.kind = ? and f.period = ?) as current_amount', ['mensualite', $period])
+            ->selectRaw("(select coalesce(sum($paidOf), 0) from fees f where f.student_id = students.id and f.kind = ? and f.period = ?) as current_paid", ['mensualite', $period])
             ->selectRaw("(select coalesce(sum(f.amount - $paidOf), 0) from fees f where f.student_id = students.id and f.due_on < ?) as overdue_balance", [$today])
             ->selectRaw("(select min(f.due_on) from fees f where f.student_id = students.id and f.due_on < ? and f.amount > $paidOf) as oldest_overdue", [$today])
             ->selectRaw("(select coalesce(sum(f.amount - $paidOf), 0) from fees f where f.student_id = students.id) as total_balance");
@@ -107,7 +107,7 @@ class TuitionBoard
     {
         EloquentCollection::make($students)->load([
             'guardians',
-            'fees' => fn ($q) => $q->where('period', $this->period())->with(['payments' => fn ($p) => $p->with('receipt')->latest('paid_at')->latest('id')]),
+            'fees' => fn ($q) => $q->tuition()->where('period', $this->period())->with(['payments' => fn ($p) => $p->with('receipt')->latest('paid_at')->latest('id')]),
         ]);
     }
 

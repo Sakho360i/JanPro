@@ -55,3 +55,6 @@ Route::middleware('auth')->group(function () {
 
 // Module « Appel dématérialisé ».
 require __DIR__.'/appel.php';
+
+// Module « Cantine ».
+require __DIR__.'/cantine.php';

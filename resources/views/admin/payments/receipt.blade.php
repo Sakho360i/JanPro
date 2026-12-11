@@ -26,7 +26,7 @@
         <tbody>
         @foreach ($receipt->payments as $payment)
             <tr>
-                <td>{{ ucfirst(\Illuminate\Support\Carbon::createFromFormat('!Y-m', $payment->fee->period)->locale('fr')->isoFormat('MMMM YYYY')) }}</td>
+                <td>{{ ucfirst($payment->fee->label()) }}</td>
                 <td class="num">{{ Fcfa::format($payment->amount) }}</td>
             </tr>
         @endforeach

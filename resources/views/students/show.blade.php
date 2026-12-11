@@ -21,7 +21,7 @@
             <tbody>
             @foreach ($student->fees as $fee)
                 <tr>
-                    <td>{{ $fee->period }}</td>
+                    <td>{{ $fee->isTuition() ? $fee->period : $fee->label() }}</td>
                     <td class="num">{{ Fcfa::format($fee->amount) }}</td>
                     <td class="num">{{ Fcfa::format($fee->balance()) }}</td>
                     <td>

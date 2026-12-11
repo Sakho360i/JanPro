@@ -146,7 +146,8 @@ class PaymentRecorder
         }
 
         $periods = $receipt->payments()->with('fee')->get()
-            ->map(fn (Payment $p) => Carbon::createFromFormat('!Y-m', $p->fee->period)->locale('fr')->isoFormat('MMM YYYY'))
+            ->map(fn (Payment $p) => ($p->fee->isTuition() ? '' : 'cantine ')
+                .Carbon::createFromFormat('!Y-m', $p->fee->period)->locale('fr')->isoFormat('MMM YYYY'))
             ->unique()->implode(', ');
 
         $this->messages->send(

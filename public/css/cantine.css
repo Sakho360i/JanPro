@@ -1,0 +1,49 @@
+/* JàngPro — module Cantine. Complète app.css. */
+.menu-edit input[type=text] { padding: 7px 8px; font-size: 13px; }
+.menu-edit td { padding: 6px 4px; }
+.menu-edit tr.today td:first-child { color: var(--green-700); }
+.menu-save { margin-top: 12px; flex-wrap: wrap; }
+.menu-save .note { margin: 0; }
+.inline-form { display: grid; gap: 6px; margin-top: 6px; }
+.inline-form label { margin: 0; }
+.inline-form input[type=date] { padding: 6px 8px; border: 1px solid var(--line); border-radius: 8px; }
+details summary { cursor: pointer; font-size: 13px; }
+.candidate { border-top: 1px solid var(--line); margin-top: 14px; padding-top: 8px; }
+.candidate p { margin: 6px 0 0; }
+.candidate input[type=date] { width: 100%; padding: 9px 12px; border: 1px solid var(--line); border-radius: 8px; }
+
+/* Écran mobile de pointage. */
+.day-pick { display: flex; gap: 8px; margin: 8px 0; }
+.day-pick input { flex: 1; padding: 9px 10px; border: 1px solid var(--line); border-radius: 8px; }
+.menu-card { background: var(--green-900); color: #fff; border: 0; }
+.menu-card p { margin: 0 0 4px; }
+.menu-card .kicker { color: #cfe0d6; font-size: 12px; text-transform: uppercase; letter-spacing: .05em; }
+.menu-card .dish { font-size: 20px; font-weight: 700; }
+.menu-card .allergen { color: var(--yellow); }
+.allergen { display: inline-block; font-size: 12px; font-weight: 600; color: var(--red-700); }
+.class-list { list-style: none; padding: 0; margin: 12px 0; display: grid; gap: 8px; }
+.class-list a { display: flex; justify-content: space-between; align-items: center; background: #fff; border: 1px solid var(--line); border-radius: 10px; padding: 14px; text-decoration: none; color: var(--ink); font-size: 16px; }
+.meals { list-style: none; padding: 0; margin: 12px 0 0; display: grid; gap: 8px; }
+.meals input { position: absolute; opacity: 0; }
+.meal-row { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin: 0; background: #fff; border: 1px solid var(--line); border-radius: 10px; padding: 12px; min-height: 54px; font-weight: 400; font-size: 15px; cursor: pointer; }
+.meal-row .allergen { display: block; margin-top: 2px; }
+.meal-row.absent { background: #faf8f4; color: var(--muted); }
+.meal-row .tick { flex: none; width: 28px; height: 28px; border-radius: 8px; border: 2px solid var(--line); }
+.meals input:checked + .meal-row { border-color: var(--green-700); background: var(--green-100); }
+.meals input:checked + .meal-row .tick { background: var(--green-700); border-color: var(--green-700); }
+.meals input:checked + .meal-row .tick::after { content: "✓"; color: #fff; display: grid; place-items: center; height: 100%; font-weight: 700; }
+.meals input:focus-visible + .meal-row { outline: 2px solid var(--green-700); outline-offset: 2px; }
+.meals-foot { position: sticky; bottom: 0; background: var(--sand); padding: 4px 0 10px; }
+
+/* Vue parent. */
+.week-menu { list-style: none; padding: 0; margin: 10px 0 0; }
+.week-menu li { display: grid; grid-template-columns: 64px 1fr; gap: 8px; padding: 9px 0; border-top: 1px solid var(--line); font-size: 14px; }
+.week-menu li:first-child { border-top: 0; }
+.week-menu li.today .day { color: var(--green-700); font-weight: 700; }
+.week-menu .day { color: var(--muted); }
+.meal-days { display: flex; flex-wrap: wrap; gap: 4px; margin: 6px 0 0; }
+.chip-day { background: var(--green-100); color: var(--green-700); border-radius: 6px; padding: 2px 6px; font-size: 12px; font-weight: 600; }
+.card details { margin-top: 10px; }
+.menu-edit th:nth-child(3) { width: 30%; }
+.class-grid { list-style: none; padding: 0; margin: 4px 0 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(135px, 1fr)); gap: 6px; }
+.class-grid a { white-space: nowrap; display: flex; justify-content: space-between; align-items: center; gap: 6px; border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; text-decoration: none; color: var(--ink); font-size: 13px; }

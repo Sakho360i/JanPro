@@ -19,7 +19,7 @@ class HomeController extends Controller
             ->visibleTo($request->user())
             ->with([
                 'classroom',
-                'fees' => fn ($q) => $q->withSum('payments', 'amount')->orderByDesc('period')->limit(12),
+                'fees' => fn ($q) => $q->withSum('payments', 'amount')->orderByDesc('period')->limit(24),
                 'receipts' => fn ($q) => $q->latest('paid_at')->limit(3),
                 'attendanceRecords' => fn ($q) => $q->whereDate('date', $today->toDateString())->with('justification'),
             ])

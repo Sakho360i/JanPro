@@ -203,19 +203,21 @@ class ReminderService
         $month = Carbon::createFromFormat('!Y-m', $fee->period)->locale('fr')->isoFormat('MMMM YYYY');
         $ofMonth = (preg_match('/^[aeiou]/u', $month) ? "d'" : 'de ').$month; // d'octobre, de décembre
         $amount = Fcfa::format($fee->balance());
+        // « la mensualité de décembre 2026 » ou « la cantine de décembre 2026 ».
+        $what = ($fee->isTuition() ? 'mensualité' : 'cantine')." {$ofMonth}";
 
         if ($channel === MessageChannel::Appel) {
-            return "À appeler : mensualité {$ofMonth} de {$student->full_name} impayée ({$amount} FCFA).";
+            return "À appeler : {$what} de {$student->full_name} impayée ({$amount} FCFA).";
         }
 
         if ($rule && $rule['key'] === 'lien_paiement') {
-            return "{$school} : la mensualité {$ofMonth} de {$student->first_name} ({$amount} FCFA) est à régler avant le "
+            return "{$school} : la {$what} de {$student->first_name} ({$amount} FCFA) est à régler avant le "
                 .$fee->due_on->format('d/m').'. Payez par Wave ou Orange Money : '.route('parent.accueil');
         }
 
         $totalNote = $total > $fee->balance() ? ' (total restant dû : '.Fcfa::format($total).' FCFA)' : '';
 
-        return "{$school} : rappel, la mensualité {$ofMonth} de {$student->first_name} ({$amount} FCFA) n'est pas encore réglée{$totalNote}. "
+        return "{$school} : rappel, la {$what} de {$student->first_name} ({$amount} FCFA) n'est pas encore réglée{$totalNote}. "
             .'Payez par Wave, Orange Money ou au secrétariat : '.route('parent.accueil');
     }
 }

@@ -30,6 +30,9 @@
             @else
                 <a href="{{ route('enseignant.notes') }}" @class(['active' => request()->routeIs('enseignant.notes', 'enseignant.evaluations.*')])>Saisie des notes</a>
             @endif
+            @if (auth()->user()->isStaff())
+                <a href="{{ route('admin.cantine.index') }}" @class(['active' => request()->routeIs('admin.cantine.*')])>Cantine</a>
+            @endif
             <span class="soon">Messages <small>bientôt</small></span>
             @if (auth()->user()->isStaff())
                 <span class="soon">Paramètres <small>bientôt</small></span>

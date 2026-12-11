@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Enums\FeeKind;
 use Carbon\CarbonInterface;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
@@ -10,7 +11,9 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Carbon;
 
 /**
- * Mensualité due par un élève pour un mois (période AAAA-MM).
+ * Somme due par un élève pour un mois (période AAAA-MM) : la mensualité, ou le
+ * forfait cantine du mois (kind = cantine). La nature n'est pas assignable en
+ * masse : elle vaut « mensualite » par défaut.
  * Statut : payée si les paiements couvrent le montant, en retard si l'échéance
  * est dépassée, sinon en attente.
  */
@@ -20,7 +23,32 @@ class Fee extends Model
 
     protected function casts(): array
     {
-        return ['amount' => 'integer', 'due_on' => 'date'];
+        return ['amount' => 'integer', 'due_on' => 'date', 'kind' => FeeKind::class];
+    }
+
+    protected $attributes = ['kind' => 'mensualite'];
+
+    public function isTuition(): bool
+    {
+        return $this->kind === FeeKind::Mensualite;
+    }
+
+    /** Libellé lisible : « décembre 2026 » ou « Cantine décembre 2026 ». */
+    public function label(): string
+    {
+        $month = Carbon::createFromFormat('!Y-m', $this->period)->locale('fr')->isoFormat('MMMM YYYY');
+
+        return $this->isTuition() ? $month : $this->kind->label().' '.$month;
+    }
+
+    public function scopeTuition(Builder $query): Builder
+    {
+        return $query->where('fees.kind', FeeKind::Mensualite->value);
+    }
+
+    public function scopeOfKind(Builder $query, FeeKind $kind): Builder
+    {
+        return $query->where('fees.kind', $kind->value);
     }
 
     public function student(): BelongsTo

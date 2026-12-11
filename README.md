@@ -111,6 +111,19 @@ Tests : `php artisan test`.
 - Le seeder de démonstration refuse de tourner en production.
 - Chaque règle d'accès est couverte par un test (`tests/Feature/AccessControlTest.php`,
   `tests/Feature/AttendanceModuleTest.php` pour l'appel).
+- **Cantine** (`routes/cantine.php`, `config/cantine.php`) :
+  - *Direction et secrétariat* (`/admin/cantine`) : menus de la semaine (entrée, plat, dessert,
+    allergènes) publiés pour les parents, élèves inscrits et leurs allergies, repas du jour par
+    classe, forfaits facturés et encaissés du mois.
+  - *Pointage* (`/admin/cantine/pointage`, écran mobile) : par classe, on coche les inscrits qui
+    ont mangé ; les absents de l'appel sont grisés, les allergies affichées, et une alerte
+    apparaît si le menu du jour contient un allergène de l'élève. Corrigeable sur 31 jours.
+  - *Facturation* : `php artisan jangpro:facturer-cantine [--mois=AAAA-MM]`, planifiée le 1er
+    à 6 h 10, crée un forfait « cantine » par élève inscrit (table `fees`, `kind = cantine`).
+    Il se paie comme une mensualité (guichet, Wave, Orange Money, reçu unique) et suit les
+    mêmes relances ; il n'entre pas dans le taux de recouvrement des mensualités.
+  - *Parent* (`/parent/cantine`) : menus de la semaine, repas pris ce mois-ci, forfait du mois,
+    inscription ou arrêt (effet au 1er du mois suivant), allergies à signaler.
 
 ## Points à trancher avec l'école
 
@@ -132,9 +145,14 @@ Tests : `php artisan test`.
   Insuffisant ≥ 8 ; distinctions Félicitations ≥ 16, Encouragements ≥ 14, Tableau d'honneur ≥ 12.
   Coefficients de démonstration (ex. maths 4 au collège, 5 en série S). Trimestres : 1er
   du 1er oct. au 19 déc. (bulletins le 18 déc.), 2e du 5 janv. au 26 mars, 3e du 6 avril au 10 juillet.
+- Cantine (provisoire, `config/cantine.php`) : forfait mensuel de 15 000 FCFA à l'élémentaire
+  et 17 500 FCFA au collège et au lycée, payé en entier quel que soit le nombre de repas ;
+  service du lundi au vendredi ; inscription en cours de mois facturée au forfait complet ;
+  inscription ou arrêt par le parent au 1er du mois suivant ; pointage par le secrétariat ;
+  pas de repas « au ticket » pour les non-inscrits.
 
 ## Modules à venir
 
 Inscriptions en ligne, communication
-parents, cahier de textes, cantine,
+parents, cahier de textes,
 emplois du temps.
