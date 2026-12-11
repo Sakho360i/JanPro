@@ -6,4 +6,4 @@ cd /app
 if [ -z "$APP_KEY" ]; then APP_KEY="$(php artisan key:generate --show)"; export APP_KEY; fi
 rm -f database/database.sqlite && touch database/database.sqlite
 php artisan migrate --seed --force
-exec php artisan serve --host=0.0.0.0 --port="${PORT:-10000}"
+exec frankenphp php-server --listen ":${PORT:-10000}" --root public/

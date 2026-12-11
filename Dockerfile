@@ -1,11 +1,9 @@
 # Démo en ligne de JàngPro (données fictives, remises à zéro à chaque démarrage).
-# Ne pas utiliser tel quel pour une vraie école : base SQLite éphémère, serveur PHP intégré.
-FROM php:8.3-cli
+# Ne pas utiliser tel quel pour une vraie école : base SQLite éphémère.
+# FrankenPHP sert l'application (le serveur intégré de PHP se bloque derrière le proxy de Render).
+FROM dunglas/frankenphp:1-php8.3
 
-RUN apt-get update \
- && apt-get install -y --no-install-recommends git unzip libzip-dev libicu-dev \
- && docker-php-ext-install zip intl \
- && rm -rf /var/lib/apt/lists/*
+RUN install-php-extensions zip intl pdo_sqlite
 
 COPY --from=composer:2 /usr/bin/composer /usr/bin/composer
 
@@ -21,7 +19,6 @@ RUN composer dump-autoload --optimize \
 ENV APP_ENV=demo \
     APP_DEBUG=false \
     LOG_CHANNEL=stderr \
-    PHP_CLI_SERVER_WORKERS=4 \
     PORT=10000
 
 EXPOSE 10000

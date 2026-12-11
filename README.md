@@ -39,7 +39,7 @@ la démo sont donc perdues au redémarrage (l'offre gratuite de Render met le se
 après 15 min sans visite ; le réveil prend environ une minute).
 `TRUSTED_PROXIES=*` fait confiance au proxy HTTPS de l'hébergeur.
 
-Ce montage est réservé à la démonstration : pas de vraie base de données, serveur PHP intégré.
+Ce montage est réservé à la démonstration : base SQLite éphémère, servie par FrankenPHP.
 
 ## Ce qui est en place
 
