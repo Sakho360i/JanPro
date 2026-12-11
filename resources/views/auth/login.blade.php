@@ -5,8 +5,9 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Connexion · JàngPro</title>
     <link rel="stylesheet" href="{{ asset('css/app.css') }}">
+    @include('pwa.head')
 </head>
-<body>
+<body data-sw="{{ asset('sw.js') }}" data-sw-scope="{{ url('/') }}/">
 <div class="auth">
     <form class="card" method="POST" action="{{ url('/connexion') }}">
         @csrf
@@ -24,6 +25,7 @@
         <p><button class="btn primary" type="submit">Se connecter</button></p>
         <p class="note">Les comptes sont créés par le secrétariat de l'école.</p>
         <p class="note"><a href="{{ route('inscription.create') }}">Pré-inscrire un enfant en ligne</a></p>
+        <p class="note"><a href="{{ route('appli') }}">Installer l'appli JàngPro sur votre téléphone</a></p>
     </form>
 </div>
 </body>

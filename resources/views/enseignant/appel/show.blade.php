@@ -31,7 +31,7 @@
 @endif
 <p class="note tight">Touchez un élève pour changer son statut.</p>
 
-<form method="POST" action="{{ route('enseignant.appel.store', $classroom) }}" class="roll-form" data-roll
+<form method="POST" action="{{ route('enseignant.appel.store', $classroom) }}" class="roll-form" data-offline-queue data-roll
       data-classroom="{{ $classroom->id }}" data-classroom-name="{{ $classroom->name }}" data-date="{{ $today->toDateString() }}">
     @csrf
     <input type="hidden" name="date" value="{{ $today->toDateString() }}">

@@ -6,9 +6,11 @@
     <title>@yield('title', 'JàngPro')</title>
     <link rel="stylesheet" href="{{ asset('css/app.css') }}">
     <link rel="stylesheet" href="{{ asset('css/messages.css') }}">
+    @include('pwa.head')
 </head>
-<body>
-<div class="mobile">
+<body data-sw="{{ asset('sw.js') }}" data-sw-scope="{{ url('/') }}/" data-rendered-at="{{ now()->toIso8601String() }}" data-copy="0">
+@php($appRole = auth()->user()?->role)
+<div @class(['mobile', 'has-tabbar' => in_array($appRole, [\App\Enums\Role::Parent, \App\Enums\Role::Enseignant], true)])>
     @php($unreadNotifications = auth()->user()?->unreadNotifications()->count() ?? 0)
     <div class="mobile-top">
         <div class="date">{{ config('jangpro.school.name') }}</div>
@@ -20,6 +22,7 @@
             </nav>
         @endauth
     </div>
+    <div class="offline-banner" data-offline-banner hidden role="status"></div>
     @if (session('status'))
         <div class="flash" role="status">{{ session('status') }}</div>
     @endif
@@ -28,6 +31,8 @@
         @csrf
         <button type="submit" class="btn">Se déconnecter</button>
     </form>
+    <p class="pwa-install-links"><button type="button" class="btn ghost" data-install hidden>Installer l'appli sur ce téléphone</button></p>
+    @include('pwa.tabbar')
 </div>
 </body>
 </html>
