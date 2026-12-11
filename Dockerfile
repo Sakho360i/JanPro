@@ -3,7 +3,10 @@
 # FrankenPHP sert l'application (le serveur intégré de PHP se bloque derrière le proxy de Render).
 FROM dunglas/frankenphp:1-php8.3
 
-RUN install-php-extensions zip intl pdo_sqlite
+RUN install-php-extensions zip intl pdo_sqlite \
+ # Render refuse les binaires dotés de « capabilities » : on recopie frankenphp sans elles.
+ && cp /usr/local/bin/frankenphp /tmp/frankenphp \
+ && mv /tmp/frankenphp /usr/local/bin/frankenphp
 
 COPY --from=composer:2 /usr/bin/composer /usr/bin/composer
 
