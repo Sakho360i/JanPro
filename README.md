@@ -248,6 +248,10 @@ d'entrée de gamme (moins de 1 Mo).
 - Mettre le site derrière un pare-feu applicatif (WAF) : par exemple Cloudflare (offre gratuite :
   protection DDoS, règles gérées contre les attaques connues, blocage des robots malveillants).
   Dans ce cas, régler `TRUSTED_PROXIES` sur les adresses de Cloudflare, pas sur `*`.
+- `TRUSTED_PROXIES` ne doit jamais valoir `*` derrière plusieurs relais (Render en a plusieurs) :
+  l'application verrait l'adresse d'un relais au lieu de celle du visiteur, et un robot bloqué
+  bloquerait tout le monde. Sur Render : plages privées + plages Cloudflare (voir `render.yaml`),
+  vérifié le 11/12/2026 dans les journaux de la démo.
 - Activer dans GitHub les alertes Dependabot et les correctifs de sécurité automatiques
   (Settings > Code security).
 - Envoyer les journaux vers un service qui alerte (Render Log Streams, Better Stack, Papertrail…)
