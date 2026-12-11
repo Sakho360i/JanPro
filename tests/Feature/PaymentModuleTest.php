@@ -306,7 +306,7 @@ class PaymentModuleTest extends TestCase
         Classroom::query()->delete();
         SchoolYear::query()->delete();
         $this->seed(DemoSchoolSeeder::class);
-        $director = User::where('email', 'directeur@baobabs.test')->first();
+        $director = User::where('email', 'directeur@copak.test')->first();
 
         $this->actingAs($director)->get(route('admin.payments.index'))
             ->assertOk()

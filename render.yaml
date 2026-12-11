@@ -12,4 +12,4 @@ services:
       - key: TRUSTED_PROXIES
         value: "*"
       - key: DEMO_PASSWORD
-        value: demo-baobabs-2026
+        value: demo-copak-2026

@@ -29,7 +29,7 @@ class AdminDashboardTest extends TestCase
     public function test_dashboard_shows_demo_school_figures(): void
     {
         $this->seed(DemoSchoolSeeder::class);
-        $director = User::where('email', 'directeur@baobabs.test')->first();
+        $director = User::where('email', 'directeur@copak.test')->first();
 
         $this->actingAs($director)->get('/admin')
             ->assertOk()
@@ -47,7 +47,7 @@ class AdminDashboardTest extends TestCase
     public function test_demo_parent_sees_awa_and_ibou(): void
     {
         $this->seed(DemoSchoolSeeder::class);
-        $parent = User::where('email', 'parent@baobabs.test')->first();
+        $parent = User::where('email', 'parent@copak.test')->first();
 
         $this->actingAs($parent)->get('/parent')
             ->assertOk()

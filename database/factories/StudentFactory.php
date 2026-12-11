@@ -10,7 +10,7 @@ class StudentFactory extends Factory
     public function definition(): array
     {
         return [
-            'matricule' => 'BAO-'.fake()->unique()->numerify('#####'),
+            'matricule' => 'COP-'.fake()->unique()->numerify('#####'),
             'first_name' => fake()->firstName(),
             'last_name' => fake()->lastName(),
             'gender' => fake()->randomElement(['F', 'M']),

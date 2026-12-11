@@ -25,9 +25,9 @@ class DemoMessagesSeeder extends Seeder
             throw new RuntimeException('Les données de démonstration sont interdites en production.');
         }
 
-        $director = User::where('email', 'directeur@baobabs.test')->firstOrFail();
-        $teacher = User::where('email', 'enseignant@baobabs.test')->firstOrFail();
-        $parent = User::where('email', 'parent@baobabs.test')->firstOrFail();
+        $director = User::where('email', 'directeur@copak.test')->firstOrFail();
+        $teacher = User::where('email', 'enseignant@copak.test')->firstOrFail();
+        $parent = User::where('email', 'parent@copak.test')->firstOrFail();
         $guardian = Guardian::where('user_id', $parent->id)->firstOrFail();
         $awa = Student::where('first_name', 'Awa')->where('last_name', 'Ndiaye')->firstOrFail();
         $ibou = Student::where('first_name', 'Ibou')->where('last_name', 'Ndiaye')->firstOrFail();

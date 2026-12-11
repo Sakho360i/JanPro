@@ -17,8 +17,8 @@ return [
     // Délai de paiement des frais après validation, en jours (provisoire).
     'fee_due_days' => 15,
 
-    // Préfixe des matricules créés à la validation : BAO-27-0001 pour 2027-2028.
-    'matricule_prefix' => env('JANGPRO_MATRICULE_PREFIX', 'BAO'),
+    // Préfixe des matricules créés à la validation : COP-27-0001 pour 2027-2028.
+    'matricule_prefix' => env('JANGPRO_MATRICULE_PREFIX', 'COP'),
 
     // Pièces jointes : PDF, JPEG ou PNG, contrôlés sur le contenu du fichier.
     'uploads' => [

@@ -109,7 +109,7 @@ class AccessControlTest extends TestCase
 
     public function test_role_cannot_be_mass_assigned(): void
     {
-        $user = new User(['name' => 'X', 'email' => 'x@baobabs.test', 'password' => 'secret-password', 'role' => 'admin']);
+        $user = new User(['name' => 'X', 'email' => 'x@copak.test', 'password' => 'secret-password', 'role' => 'admin']);
 
         $this->assertNull($user->role);
     }

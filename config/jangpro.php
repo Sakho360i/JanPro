@@ -2,7 +2,7 @@
 
 return [
     'school' => [
-        'name' => env('JANGPRO_SCHOOL_NAME', 'Groupe scolaire Les Baobabs'),
+        'name' => env('JANGPRO_SCHOOL_NAME', 'COPAK'),
         'city' => env('JANGPRO_SCHOOL_CITY', 'Thiès'),
     ],
     // Jour du mois où la mensualité est exigible. Après ce jour, elle passe en retard.

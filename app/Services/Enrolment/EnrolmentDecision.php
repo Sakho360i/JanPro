@@ -227,7 +227,7 @@ class EnrolmentDecision
         return $fee;
     }
 
-    /** Matricule de la forme BAO-27-0001 (année de rentrée sur 2 chiffres, rang dans l'année). */
+    /** Matricule de la forme COP-27-0001 (année de rentrée sur 2 chiffres, rang dans l'année). */
     private function nextMatricule(SchoolYear $year): string
     {
         $prefix = sprintf('%s-%s-', config('inscriptions.matricule_prefix'), $year->starts_on->format('y'));
