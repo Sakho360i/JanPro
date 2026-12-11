@@ -58,5 +58,6 @@
 @endforelse
 @if ($children->isNotEmpty())
     <p><a class="btn block" href="{{ route('parent.absences.index') }}">Absences et retards</a></p>
+    <p><a class="btn block" href="{{ route('messages.index') }}">Messages et annonces de l'école</a></p>
 @endif
 @endsection
