@@ -1,0 +1,23 @@
+# Mises à jour automatiques : chaque semaine, GitHub propose une PR quand une bibliothèque
+# ou une action de la CI a une nouvelle version (et tout de suite en cas de faille connue).
+version: 2
+updates:
+  - package-ecosystem: composer
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+    open-pull-requests-limit: 5
+    groups:
+      laravel-et-autres:
+        update-types: [minor, patch]
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+  - package-ecosystem: docker
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday

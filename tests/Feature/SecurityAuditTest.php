@@ -29,6 +29,13 @@ class SecurityAuditTest extends TestCase
 {
     use RefreshDatabase;
 
+    protected function setUp(): void
+    {
+        parent::setUp();
+        // Les balayages de routes envoient des centaines de requêtes d'affilée.
+        config(['securite.rate.user' => 100000, 'securite.rate.guest' => 100000]);
+    }
+
     /** Pages ouvertes sans compte, et uniquement celles-ci. */
     private const PUBLIC_ROUTES = [
         'login', 'appli', 'inscription.create', 'inscription.store', 'inscription.merci',

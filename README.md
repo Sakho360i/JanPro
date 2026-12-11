@@ -232,6 +232,29 @@ d'entrée de gamme (moins de 1 Mo).
   téléphone des tuteurs ; le secrétariat voit les fils de la direction ; la direction voit tout,
   mais lit les fils des enseignants sans pouvoir y répondre. Un parent ne peut pas déclencher de SMS.
 
+### Robots et scans automatisés
+
+- `BlockScanners` : les adresses que seuls les robots essaient (`/.env`, `/wp-admin`, `/phpmyadmin`,
+  fichiers `.php`, `.sql`, `.zip`…) reçoivent une page 404 neutre et sont notées dans le journal
+  (`[sécurité]`). Après 10 essais en 10 minutes, l'adresse IP est bloquée 15 minutes. Réglages dans
+  `config/securite.php`.
+- Limite de débit sur toute l'application : 240 pages par minute par compte, 120 par adresse IP sans
+  compte, en plus des limites propres à la connexion, aux paiements et aux formulaires.
+- Pages d'erreur en français sans aucun détail technique ; version de PHP masquée.
+- Dépendances : `composer audit` dans la CI (à chaque PR et chaque lundi) et Dependabot.
+
+### Pour une vraie mise en service (pas la démo)
+
+- Mettre le site derrière un pare-feu applicatif (WAF) : par exemple Cloudflare (offre gratuite :
+  protection DDoS, règles gérées contre les attaques connues, blocage des robots malveillants).
+  Dans ce cas, régler `TRUSTED_PROXIES` sur les adresses de Cloudflare, pas sur `*`.
+- Activer dans GitHub les alertes Dependabot et les correctifs de sécurité automatiques
+  (Settings > Code security).
+- Envoyer les journaux vers un service qui alerte (Render Log Streams, Better Stack, Papertrail…)
+  avec une alerte sur `[sécurité] Adresse IP bloquée` et sur les erreurs 500.
+- Base de données gérée (PostgreSQL) avec sauvegardes chiffrées, `APP_DEBUG=false`, une `APP_KEY`
+  propre, des mots de passe uniques et une double authentification pour la direction.
+
 ## Points à trancher avec l'école
 
 - Règle d'échéance : la mensualité est exigible le **15 du mois** (`config/jangpro.php`),

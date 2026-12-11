@@ -12,6 +12,11 @@ class SecurityHeaders
     {
         $response = $next($request);
 
+        // Ne rien dire de la technique utilisée (version de PHP…) à un scanner.
+        $response->headers->remove('X-Powered-By');
+        if (! app()->runningInConsole()) {
+            header_remove('X-Powered-By');
+        }
         $response->headers->set('X-Frame-Options', 'DENY');
         $response->headers->set('X-Content-Type-Options', 'nosniff');
         $response->headers->set('Referrer-Policy', 'same-origin');

@@ -5,6 +5,9 @@ on:
     branches:
       - main
   pull_request:
+  # Chaque lundi : une faille découverte dans une bibliothèque est signalée même sans modification du code.
+  schedule:
+    - cron: '0 6 * * 1'
 
 permissions:
   contents: read
@@ -35,6 +38,9 @@ jobs:
 
       - name: Install Composer dependencies
         run: composer install --prefer-dist --no-interaction --no-progress
+
+      - name: Check dependencies for known vulnerabilities
+        run: composer audit --no-interaction
 
       - name: Copy environment file
         run: cp .env.example .env

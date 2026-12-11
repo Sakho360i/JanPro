@@ -8,6 +8,9 @@ RUN install-php-extensions zip intl pdo_sqlite gd \
  && cp /usr/local/bin/frankenphp /tmp/frankenphp \
  && mv /tmp/frankenphp /usr/local/bin/frankenphp
 
+# Ne pas annoncer la version de PHP dans les réponses.
+RUN echo "expose_php = Off" > "$PHP_INI_DIR/conf.d/securite.ini"
+
 COPY --from=composer:2 /usr/bin/composer /usr/bin/composer
 
 WORKDIR /app
