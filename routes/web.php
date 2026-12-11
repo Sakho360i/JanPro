@@ -10,6 +10,9 @@ use App\Http\Controllers\Parent\PaymentController as ParentPayment;
 use App\Http\Controllers\StudentController;
 use Illuminate\Support\Facades\Route;
 
+// Page publique « Installer l'appli JàngPro » (lien à partager aux familles et aux enseignants).
+Route::view('/appli', 'appli')->name('appli');
+
 Route::middleware('guest')->group(function () {
     Route::get('/connexion', [LoginController::class, 'create'])->name('login');
     Route::post('/connexion', [LoginController::class, 'store'])->middleware('throttle:20,1');

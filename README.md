@@ -187,6 +187,27 @@ Ce montage est réservé à la démonstration : base SQLite éphémère, servie 
   - *Parent* (`/parent/emploi-du-temps`) : semaine de la classe de chaque enfant, jour par jour.
   - Les grilles s'impriment proprement (menu Imprimer du navigateur).
 
+## Appli mobile (appli web installable)
+
+JàngPro s'installe sur le téléphone comme une appli, sans magasin d'applis (PWA) : une seule
+appli pour les parents et les enseignants, tirée de la plateforme, qui tient sur les Android
+d'entrée de gamme (moins de 1 Mo).
+
+- Page publique à partager : `/appli` (instructions Android et iPhone, bouton « Installer
+  l'appli » quand le navigateur le propose). Lien aussi sur la page de connexion.
+- `public/manifest.json` + icônes `public/icons/` ; l'appli s'ouvre sur l'accueil du rôle.
+- Barre d'onglets en bas : Accueil, Notes, Devoirs, Absences, Messages (parents) ;
+  Classes, Appel, Notes, Cahier, Messages (enseignants).
+- Hors-ligne (`public/sw.js`, `public/js/pwa.js`) : les pages parents et enseignants déjà ouvertes
+  restent consultables (copie de la dernière visite, bandeau « Hors-ligne · page enregistrée le… ») ;
+  les onglets du parent sont gardés à l'avance (sauf en mode « économie de données »).
+  L'appel garde sa file d'envoi hors-ligne. Les autres formulaires sont bloqués sans réseau,
+  avec un message clair. Les pages de la direction ne sont jamais gardées.
+- Les copies gardées sur le téléphone sont effacées dès que la page de connexion s'affiche
+  (déconnexion, session expirée). `sw-appel.js` (ancien service worker de l'appel) charge `sw.js`.
+- Plus tard : publication sur le Play Store en emballant la même appli (Trusted Web Activity),
+  notifications push.
+
 ## Sécurité et protection des données des élèves
 
 - Pas de création de compte publique : le formulaire de pré-inscription crée un dossier, pas
@@ -200,6 +221,8 @@ Ce montage est réservé à la démonstration : base SQLite éphémère, servie 
   élèves de ses classes, sans téléphone des tuteurs ni situation financière.
 - Connexion limitée à 5 essais par 15 min, comptes désactivables, session régénérée,
   sessions chiffrées, en-têtes de sécurité (CSP stricte, anti-iframe, `no-store` sur les pages connectées).
+- Appli installable : rien n'est gardé sur le téléphone pour la direction ; les copies des pages
+  parents/enseignants sont effacées à la déconnexion (voir « Appli mobile »).
 - Le seeder de démonstration refuse de tourner en production.
 - Chaque règle d'accès est couverte par un test (`tests/Feature/AccessControlTest.php`,
   `tests/Feature/AttendanceModuleTest.php` pour l'appel, `tests/Feature/MessagesModuleTest.php`

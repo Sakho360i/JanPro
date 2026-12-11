@@ -234,10 +234,10 @@ class AttendanceModuleTest extends TestCase
         $html = $this->actingAs($this->teacher)->get(route('enseignant.appel.show', $this->classroom))->assertOk()->getContent();
 
         $this->assertStringContainsString('js/appel.js', $html);
-        $this->assertStringContainsString('sw-appel.js', $html);
+        $this->assertStringContainsString('sw.js', $html);
         $this->assertDoesNotMatchRegularExpression('/<script(?![^>]*\bsrc=)[^>]*>/i', $html, 'Pas de script en ligne (CSP).');
         $this->assertDoesNotMatchRegularExpression('/\sstyle=/i', $html, 'Pas de style en ligne (CSP).');
-        $this->assertFileExists(public_path('sw-appel.js'));
+        $this->assertFileExists(public_path('sw.js'));
         $this->assertFileExists(public_path('js/appel.js'));
     }
 

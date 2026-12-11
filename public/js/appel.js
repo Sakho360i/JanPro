@@ -6,7 +6,7 @@
  *   est là, sinon dès son retour (événement « online », nouvel essai toutes les 20 s,
  *   ou à la prochaine ouverture d'une page d'appel).
  * - Chaque envoi porte un identifiant unique : le serveur ignore un envoi déjà traité.
- * Le service worker (sw-appel.js) garde les pages d'appel pour les rouvrir sans réseau.
+ * Le service worker (sw.js) garde les pages d'appel pour les rouvrir sans réseau.
  */
 (function () {
     'use strict';
@@ -30,17 +30,21 @@
     /*
      * Garde pour le hors-ligne la page affichée et les pages d'appel de chaque classe listée,
      * pour qu'elles s'ouvrent sans réseau même si l'enseignant ne les a pas encore visitées.
-     * Même nom de cache que sw-appel.js, qui les efface à la déconnexion.
+     * Même nom de cache que sw.js, qui les efface à la déconnexion.
      */
     function keepForOffline() {
         if (!window.caches || navigator.onLine === false) { return; }
         var urls = [window.location.href.split('#')[0]];
         Array.prototype.forEach.call(document.querySelectorAll('a.roll-class, a.roll-back'), function (a) { urls.push(a.href); });
         urls = urls.filter(function (u) { return new URL(u).pathname.indexOf('/enseignant/appel') !== -1; });
-        caches.open('jangpro-appel-v1').then(function (cache) {
+        caches.open('jangpro-pages-v1').then(function (cache) {
             urls.forEach(function (url) {
                 fetch(url, { credentials: 'same-origin' }).then(function (res) {
-                    if (res.ok && !res.redirected) { cache.put(url, res); }
+                    if (res.ok && !res.redirected) {
+                        res.text().then(function (html) {
+                            cache.put(url, new Response(html.replace('data-copy="0"', 'data-copy="1"'), { status: res.status, headers: res.headers }));
+                        });
+                    }
                 }).catch(function () {});
             });
         });

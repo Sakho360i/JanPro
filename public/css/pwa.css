@@ -1,0 +1,33 @@
+/* JàngPro — appli installable : barre d'onglets, bandeau hors-ligne, page « Installer l'appli ». */
+.offline-banner { background: #fff4d6; color: #8a6100; border: 1px solid #f1dc9c; border-radius: 8px; padding: 9px 12px; margin: 0 0 12px; font-size: 13px; }
+.offline-error { color: var(--red-700); background: var(--red-50); border-radius: 8px; padding: 8px 10px; font-size: 13px; margin: 10px 0 0; }
+[hidden] { display: none !important; }
+
+/* Barre d'onglets en bas (parents, enseignants) */
+.mobile.has-tabbar { padding-bottom: calc(84px + env(safe-area-inset-bottom)); }
+.tabbar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 20; display: flex; justify-content: center;
+  background: #fff; border-top: 1px solid var(--line); padding: 6px 4px calc(6px + env(safe-area-inset-bottom)); }
+.tabbar a { flex: 1; max-width: 96px; display: flex; flex-direction: column; align-items: center; gap: 2px;
+  padding: 6px 2px; color: var(--muted); text-decoration: none; font-size: 11px; font-weight: 600; border-radius: 10px; }
+.tabbar a.on { color: var(--green-700); background: var(--green-100); }
+.tabbar .icon { width: 22px; height: 22px; }
+.pwa-install-links { margin: 8px 0 0; }
+
+/* En mode appli : un peu d'air sous la barre d'état du téléphone */
+.pwa-standalone .mobile { padding-top: calc(16px + env(safe-area-inset-top)); }
+
+/* Page hors-ligne et page « Installer l'appli » */
+.offline-page .brand, .appli .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 18px; margin-bottom: 12px; }
+.offline-page .logo, .appli .logo { background: var(--yellow); color: var(--green-900); width: 30px; height: 30px; border-radius: 7px; display: grid; place-items: center; font-weight: 800; }
+.appli-hero { background: var(--green-900); color: #fff; border-radius: 16px; padding: 22px 18px; margin-bottom: 14px; }
+.appli-hero h1 { color: #fff; font-size: 24px; }
+.appli-hero p { color: #d6e6dc; margin: 8px 0 0; font-size: 14px; }
+.appli-hero .btn { margin-top: 14px; }
+.appli-hero img { width: 64px; height: 64px; border-radius: 14px; float: right; margin-left: 12px; }
+.appli ol { padding-left: 20px; margin: 8px 0 0; font-size: 14px; line-height: 1.55; }
+.appli ul.features { list-style: none; padding: 0; margin: 0; font-size: 14px; }
+.appli ul.features li { padding: 8px 0; border-top: 1px solid var(--line); display: flex; gap: 10px; align-items: flex-start; }
+.appli ul.features li:first-child { border-top: 0; }
+.appli ul.features .icon { flex: none; color: var(--green-700); margin-top: 1px; }
+.appli .ok { color: var(--green-700); font-weight: 600; }
+.has-tabbar .mobile-links a:not(.bell) { display: none; } /* déjà dans la barre d'onglets */

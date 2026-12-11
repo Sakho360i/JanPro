@@ -7,8 +7,9 @@
     <link rel="stylesheet" href="{{ asset('css/app.css') }}">
     <link rel="stylesheet" href="{{ asset('css/theme.css') }}">
     <link rel="stylesheet" href="{{ asset('css/messages.css') }}">
+    @include('pwa.head')
 </head>
-<body>
+<body data-sw="{{ asset('sw.js') }}" data-sw-scope="{{ url('/') }}/" data-rendered-at="{{ now()->toIso8601String() }}" data-copy="0">
 <div class="app">
     <aside class="sidebar">
         <div class="brand">
@@ -83,6 +84,7 @@
                 </div>
             </div>
         </header>
+        <div class="offline-banner" data-offline-banner hidden role="status"></div>
         @if (session('status'))
             <div class="flash" role="status">{{ session('status') }}</div>
         @endif

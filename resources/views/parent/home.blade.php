@@ -57,11 +57,11 @@
     <p>Aucun enfant n'est rattaché à ce compte. Contactez le secrétariat.</p>
 @endforelse
 @if ($children->isNotEmpty())
-    <p><a class="btn block" href="{{ route('parent.devoirs') }}">Devoirs et cahier de textes</a></p>
-    <p><a class="btn block" href="{{ route('parent.absences.index') }}">Absences et retards</a></p>
-    <p><a class="btn block" href="{{ route('messages.index') }}">Messages et annonces de l'école</a></p>
+    <p><a class="btn block" href="{{ route('parent.devoirs') }}" data-offline>Devoirs et cahier de textes</a></p>
+    <p><a class="btn block" href="{{ route('parent.absences.index') }}" data-offline>Absences et retards</a></p>
+    <p><a class="btn block" href="{{ route('messages.index') }}" data-offline>Messages et annonces de l'école</a></p>
     <p><a class="btn block" href="{{ route('parent.reinscriptions.index') }}">Réinscriptions</a></p>
-    <p><a class="btn block" href="{{ route('parent.cantine.index') }}">Cantine et menus</a></p>
-    <p><a class="btn block" href="{{ route('parent.emploi') }}">Emploi du temps</a></p>
+    <p><a class="btn block" href="{{ route('parent.cantine.index') }}" data-offline>Cantine et menus</a></p>
+    <p><a class="btn block" href="{{ route('parent.emploi') }}" data-offline>Emploi du temps</a></p>
 @endif
 @endsection
