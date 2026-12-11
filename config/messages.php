@@ -5,7 +5,7 @@
 */
 return [
     // Nom court ajouté en tête de chaque SMS / WhatsApp pour que le parent reconnaisse l'école.
-    'sms_signature' => env('JANGPRO_SMS_SIGNATURE', 'Les Baobabs'),
+    'sms_signature' => env('JANGPRO_SMS_SIGNATURE', 'COPAK'),
 
     // Un SMS au-delà de 2 morceaux coûte cher et se lit mal : refusé.
     'sms_max_segments' => 2,

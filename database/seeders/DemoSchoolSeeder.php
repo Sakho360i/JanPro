@@ -24,7 +24,7 @@ use Illuminate\Support\Facades\DB;
 use RuntimeException;
 
 /**
- * École de démonstration : Groupe scolaire Les Baobabs, Thiès, 2026-2027.
+ * École de démonstration : COPAK, Thiès, 2026-2027.
  * Toutes les données sont FICTIVES. Interdit en production.
  */
 class DemoSchoolSeeder extends Seeder
@@ -64,7 +64,7 @@ class DemoSchoolSeeder extends Seeder
 
         mt_srand(2026);
         $today = Carbon::today();
-        $password = env('DEMO_PASSWORD') ?: 'demo-baobabs-2026'; // une valeur vide dans .env ne doit pas donner un mot de passe vide
+        $password = env('DEMO_PASSWORD') ?: 'demo-copak-2026'; // une valeur vide dans .env ne doit pas donner un mot de passe vide
 
         DB::transaction(function () use ($today, $password) {
             $year = SchoolYear::create([
@@ -76,13 +76,13 @@ class DemoSchoolSeeder extends Seeder
             ])]);
 
             // Comptes de démonstration (un par rôle).
-            $director = $this->user('M. Diallo', 'directeur@baobabs.test', Role::Admin, $password);
-            $this->user('Mme Sy (secrétariat)', 'secretariat@baobabs.test', Role::Secretariat, $password);
-            $teacher = $this->user('M. Sène', 'enseignant@baobabs.test', Role::Enseignant, $password);
+            $director = $this->user('M. Diallo', 'directeur@copak.test', Role::Admin, $password);
+            $this->user('Mme Sy (secrétariat)', 'secretariat@copak.test', Role::Secretariat, $password);
+            $teacher = $this->user('M. Sène', 'enseignant@copak.test', Role::Enseignant, $password);
             $teacher->classrooms()->attach($classes['CM2 A']->id, ['subject' => 'Toutes matières']);
-            $maths = $this->user('Mme Touré', 'maths@baobabs.test', Role::Enseignant, $password);
+            $maths = $this->user('Mme Touré', 'maths@copak.test', Role::Enseignant, $password);
             $maths->classrooms()->attach([$classes['4e B']->id => ['subject' => 'Mathématiques'], $classes['3e A']->id => ['subject' => 'Mathématiques']]);
-            $parentUser = $this->user('Mme Ndiaye', 'parent@baobabs.test', Role::Parent, $password);
+            $parentUser = $this->user('Mme Ndiaye', 'parent@copak.test', Role::Parent, $password);
 
             // Élèves cités dans les maquettes, avec leurs tuteurs.
             $mmeNdiaye = $this->guardian('Khadija', 'Ndiaye', '77 412 08 33', $parentUser);
@@ -266,7 +266,7 @@ class DemoSchoolSeeder extends Seeder
     private function student(string $first, string $last, string $gender, Classroom $class, Carbon $enrolled): Student
     {
         return Student::create([
-            'matricule' => sprintf('BAO-26-%04d', ++$this->seq),
+            'matricule' => sprintf('COP-26-%04d', ++$this->seq),
             'first_name' => $first,
             'last_name' => $last,
             'gender' => $gender,

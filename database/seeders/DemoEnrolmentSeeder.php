@@ -28,7 +28,7 @@ class DemoEnrolmentSeeder extends Seeder
         $intake = app(ApplicationIntake::class);
         $next = $years->prepareNext();
         $current = SchoolYear::current();
-        $secretariat = User::where('email', 'secretariat@baobabs.test')->first();
+        $secretariat = User::where('email', 'secretariat@copak.test')->first();
         $now = Carbon::now();
 
         $demo = [

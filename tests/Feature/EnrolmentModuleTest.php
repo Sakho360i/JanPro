@@ -310,7 +310,7 @@ class EnrolmentModuleTest extends TestCase
         $application->refresh();
         $this->assertSame(EnrolmentStatus::Validee, $application->status);
         $student = $application->student;
-        $this->assertSame('BAO-26-0001', $student->matricule);
+        $this->assertSame('COP-26-0001', $student->matricule);
         $this->assertSame($this->cp->id, $student->classroom_id); // année en cours : classe immédiate
         $this->assertNotNull($application->applied_at);
 
@@ -364,7 +364,7 @@ class EnrolmentModuleTest extends TestCase
         $this->actingAs($this->staff())->post(route('admin.inscriptions.approve', $application), ['fee_amount' => 20000, 'classroom_id' => $nextCp->id, 'guardian' => 'nouveau'])->assertRedirect();
 
         $student = $application->fresh()->student;
-        $this->assertSame('BAO-27-0001', $student->matricule);
+        $this->assertSame('COP-27-0001', $student->matricule);
         $this->assertNull($student->classroom_id);
         $this->assertNull($application->fresh()->applied_at);
 

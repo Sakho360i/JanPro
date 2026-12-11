@@ -1,7 +1,7 @@
 # JàngPro
 
 Logiciel de gestion scolaire pensé pour les écoles privées du Sénégal (Laravel 13, PHP 8.3).
-École de démonstration : **Groupe scolaire Les Baobabs, Thiès, année 2026-2027**.
+École de démonstration : **COPAK, Thiès, année 2026-2027**.
 
 > Prototype. Toutes les données sont fictives. Aucun paiement réel (Wave, Orange Money)
 > et aucun SMS ne sont envoyés : les relances sont seulement enregistrées.
@@ -18,15 +18,15 @@ php artisan serve
 ```
 
 Puis ouvrir http://localhost:8000. Comptes de démonstration (mot de passe : valeur de
-`DEMO_PASSWORD` dans `.env`, sinon `demo-baobabs-2026`) :
+`DEMO_PASSWORD` dans `.env`, sinon `demo-copak-2026`) :
 
 | Rôle | E-mail | Voit |
 |---|---|---|
-| Direction | directeur@baobabs.test | tableau de bord, tous les élèves |
-| Secrétariat | secretariat@baobabs.test | tableau de bord, tous les élèves |
-| Enseignant | enseignant@baobabs.test | élèves de la CM2 A seulement |
-| Enseignante de maths | maths@baobabs.test | élèves de 4e B et 3e A seulement |
-| Parent | parent@baobabs.test | ses enfants Awa (CM2 A) et Ibou (CE1 B) seulement |
+| Direction | directeur@copak.test | tableau de bord, tous les élèves |
+| Secrétariat | secretariat@copak.test | tableau de bord, tous les élèves |
+| Enseignant | enseignant@copak.test | élèves de la CM2 A seulement |
+| Enseignante de maths | maths@copak.test | élèves de 4e B et 3e A seulement |
+| Parent | parent@copak.test | ses enfants Awa (CM2 A) et Ibou (CE1 B) seulement |
 
 Tests : `php artisan test`.
 
@@ -123,7 +123,7 @@ Ce montage est réservé à la démonstration : base SQLite éphémère, servie 
     alerte si un élève du même nom existe ; tuteurs déjà connus (même téléphone ou e-mail)
     proposés au rattachement, pour que les frères et sœurs partagent un compte.
     « + Nouvelle inscription » du tableau de bord ouvre le même formulaire côté guichet.
-  - *Validation* : crée la fiche élève et son matricule (`BAO-27-0001`), le tuteur, le compte
+  - *Validation* : crée la fiche élève et son matricule (`COP-27-0001`), le tuteur, le compte
     parent (lien d'activation par SMS simulé, valable 7 jours, le parent choisit son mot de
     passe), affecte la classe et ajoute les **frais d'inscription** au module paiements
     (guichet, Wave, Orange Money, relances). Pour l'année en cours, la classe s'applique tout de
@@ -230,7 +230,7 @@ Ce montage est réservé à la démonstration : base SQLite éphémère, servie 
 
 - Messages (provisoire) : la direction lit tous les fils (y compris ceux des enseignants, en lecture
   seule) ; le secrétariat seulement ceux de la direction. Annonces réservées à la direction et au
-  secrétariat (pas aux enseignants). SMS signés « Les Baobabs », 2 SMS au plus. Message vocal :
+  secrétariat (pas aux enseignants). SMS signés « COPAK », 2 SMS au plus. Message vocal :
   fichier enregistré sur le téléphone (pas d'enregistrement dans le navigateur, le micro reste bloqué
   par les en-têtes de sécurité). Envoi des annonces synchrone (à passer en file d'attente avec un vrai
   fournisseur SMS).
