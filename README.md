@@ -28,6 +28,9 @@ Puis ouvrir http://localhost:8000. Comptes de démonstration (mot de passe : val
 | Enseignante de maths | maths@copak.test | élèves de 4e B et 3e A seulement |
 | Parent | parent@copak.test | ses enfants Awa (CM2 A) et Ibou (CE1 B) seulement |
 
+Le jeu de démonstration crée aussi une trentaine d'enseignants fictifs (`prof.<nom>@copak.test`,
+même mot de passe) pour que chaque classe ait un emploi du temps complet.
+
 Tests : `php artisan test`.
 
 ## Démo en ligne (Render)
@@ -173,6 +176,17 @@ Ce montage est réservé à la démonstration : base SQLite éphémère, servie 
   - *Parent* (`/parent/cantine`) : menus de la semaine, repas pris ce mois-ci, forfait du mois,
     inscription ou arrêt (effet au 1er du mois suivant), allergies à signaler.
 
+- **Emplois du temps** (`routes/emplois.php`, `config/emplois.php`) :
+  - *Direction et secrétariat* (`/admin/emplois-du-temps`) : avancement par classe (heures
+    placées / volume prévu, heures sans enseignant), grille de chaque classe où l'on clique sur
+    un créneau pour placer une matière, un enseignant (par défaut celui de la matière pour les
+    notes) et une salle, sur 1 ou 2 heures. Un enseignant ou une salle déjà pris ailleurs est
+    signalé dans la liste et refusé à l'enregistrement (index uniques en base en plus).
+    Plannings par enseignant (charge horaire) et par salle (occupation), gestion des salles.
+  - *Enseignant* (`/enseignant/emploi-du-temps`) : sa semaine, jour courant en évidence.
+  - *Parent* (`/parent/emploi-du-temps`) : semaine de la classe de chaque enfant, jour par jour.
+  - Les grilles s'impriment proprement (menu Imprimer du navigateur).
+
 ## Sécurité et protection des données des élèves
 
 - Pas de création de compte publique : le formulaire de pré-inscription crée un dossier, pas
@@ -235,7 +249,16 @@ Ce montage est réservé à la démonstration : base SQLite éphémère, servie 
   par les en-têtes de sécurité). Envoi des annonces synchrone (à passer en file d'attente avec un vrai
   fournisseur SMS).
 
-## Modules à venir
+- Emplois du temps (provisoire, `config/emplois.php`) : cours du lundi au vendredi, séances
+  d'une heure (8 h – 10 h, récréation, 10 h 15 – 12 h 15, puis 15 h – 17 h), mercredi après-midi
+  libre ; samedi matin facultatif (demandé par l'école le 11/12 : ouvert à la saisie, vide par
+  défaut, masqué chez l'enseignant et le parent tant qu'aucun cours n'y est placé) ; séances de 2 heures au plus, dans une même demi-journée ; volumes horaires
+  hebdomadaires de démonstration (ex. 5 h de français et de maths au collège) ; semaine type unique
+  (pas de semaines A/B ni de changements ponctuels) ; la direction et le secrétariat peuvent tous
+  deux modifier les grilles ; l'enseignant d'une heure peut différer de celui qui saisit les notes.
 
-Cahier de textes,
-emplois du temps.
+- Cahier de textes (provisoire, `config/cahier.php`) : une ligne par séance avec le travail à faire
+  éventuel (exercices, leçon, contrôle) ; semaine du lundi au samedi ; pas de séance notée à
+  l'avance, rattrapage jusqu'à 14 jours ; matière « en retard » après 7 jours sans séance ; le
+  parent voit le travail des 14 prochains jours, sans notification à chaque devoir ; visa
+  hebdomadaire par classe réservé à la direction, qui verrouille la semaine.

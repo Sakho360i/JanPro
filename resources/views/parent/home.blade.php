@@ -62,5 +62,6 @@
     <p><a class="btn block" href="{{ route('messages.index') }}">Messages et annonces de l'école</a></p>
     <p><a class="btn block" href="{{ route('parent.reinscriptions.index') }}">Réinscriptions</a></p>
     <p><a class="btn block" href="{{ route('parent.cantine.index') }}">Cantine et menus</a></p>
+    <p><a class="btn block" href="{{ route('parent.emploi') }}">Emploi du temps</a></p>
 @endif
 @endsection
