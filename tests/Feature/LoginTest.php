@@ -61,6 +61,7 @@ class LoginTest extends TestCase
     public function test_there_is_no_public_registration(): void
     {
         $this->get('/register')->assertNotFound();
-        $this->get('/inscription')->assertNotFound();
+        // /inscription est le formulaire de pré-inscription : il crée un dossier, jamais un compte.
+        $this->get('/inscription')->assertOk()->assertDontSee('type="password"', false);
     }
 }

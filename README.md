@@ -96,6 +96,39 @@ Tests : `php artisan test`.
     (motif + commentaire), modifiable tant qu'elle n'est pas acceptée. Les enseignants ne voient
     pas les motifs.
 
+- **Inscriptions en ligne** (« Dossiers d'inscription », `/admin/inscriptions`) :
+  - *Formulaire public* (`/inscription`, sans compte, lien sur la page de connexion) : élève,
+    tuteur, année et classe souhaitées, pièces jointes facultatives (extrait de naissance,
+    bulletin, photo). Chaque demande reçoit un numéro de dossier (`INS-26-00012`).
+  - *Protection anti-abus* : 5 envois par heure et par adresse IP, champ piège invisible,
+    jeton chiffré qui refuse un envoi en moins de 4 s ou un formulaire de plus de 2 h,
+    5 dossiers en attente au plus par téléphone, 200 dossiers en ligne par jour, pas de
+    doublon (même élève, même année). Aucun SMS n'est envoyé à la soumission : le formulaire
+    ne peut pas servir à écrire à un numéro inconnu. L'adresse IP n'est gardée que hachée.
+  - *Pièces jointes* : PDF, JPEG ou PNG de 4 Mo au plus, type vérifié sur le contenu, stockées
+    sous un nom aléatoire sur le disque privé (`storage/app/private/inscriptions`), téléchargées
+    par la direction et le secrétariat seulement, toujours en pièce jointe.
+  - *File des dossiers* (direction et secrétariat) : en attente, validés, refusés ; recherche ;
+    alerte si un élève du même nom existe ; tuteurs déjà connus (même téléphone ou e-mail)
+    proposés au rattachement, pour que les frères et sœurs partagent un compte.
+    « + Nouvelle inscription » du tableau de bord ouvre le même formulaire côté guichet.
+  - *Validation* : crée la fiche élève et son matricule (`BAO-27-0001`), le tuteur, le compte
+    parent (lien d'activation par SMS simulé, valable 7 jours, le parent choisit son mot de
+    passe), affecte la classe et ajoute les **frais d'inscription** au module paiements
+    (guichet, Wave, Orange Money, relances). Pour l'année en cours, la classe s'applique tout de
+    suite ; pour l'année suivante, à la rentrée. Refus avec motif interne et SMS neutre.
+  - *Réinscriptions* (`/admin/reinscriptions`) : la direction ouvre l'année suivante (mêmes
+    classes et mensualités, ou `php artisan jangpro:preparer-annee`), puis le secrétariat crée
+    les dossiers classe par classe (niveau supérieur proposé, redoublement possible) ; le parent
+    peut aussi demander la réinscription de ses enfants depuis son espace (`/parent/reinscriptions`).
+  - *Rentrée* : `php artisan jangpro:rentree 2027-2028` rend l'année courante et place chaque
+    élève validé dans sa nouvelle classe.
+  - *Frais d'inscription variables* : la direction fixe une grille par année et par niveau
+    (nouvel élève et réinscription, `/admin/inscriptions/frais`, reprise à l'ouverture de l'année
+    suivante) ; le montant prévu est proposé à la validation et reste modifiable pour chaque
+    dossier (0 = pas de frais). Le secrétariat consulte la grille sans la modifier.
+  - Réglages dans `config/inscriptions.php` (montants par défaut si la grille est vide).
+
 - **Messages / Communication parents** :
   - *Conversations* (`/messages`, tous les rôles) : un fil = un tuteur, un enfant, et la direction
     ou un enseignant. Le parent écrit à la direction ou à un enseignant de la classe de son enfant ;
@@ -117,7 +150,8 @@ Tests : `php artisan test`.
 
 ## Sécurité et protection des données des élèves
 
-- Pas d'inscription publique : les comptes sont créés par l'école.
+- Pas de création de compte publique : le formulaire de pré-inscription crée un dossier, pas
+  un compte. Le compte parent n'existe qu'après validation par l'école.
 - Un rôle par compte (`admin`, `secretariat`, `enseignant`, `parent`), non modifiable par
   formulaire (pas d'assignation en masse).
 - Refus par défaut : middleware `role:` sur chaque groupe de routes, plus des policies
@@ -141,7 +175,14 @@ Tests : `php artisan test`.
 - Règle d'échéance : la mensualité est exigible le **15 du mois** (`config/jangpro.php`),
   en attendant la règle réelle (les maquettes ne sont pas cohérentes sur ce point).
 - Montants par niveau : provisoires (25 000 FCFA à l'élémentaire, 35 000 à 50 000 au-delà).
-- Liste « À faire aujourd'hui » : exemple statique, à relier aux futurs modules.
+- Liste « À faire aujourd'hui » : seule la ligne des pré-inscriptions est réelle.
+- Inscriptions : montants par défaut 20 000 FCFA (nouvel élève) et 10 000 FCFA (réinscription)
+  tant que la direction n'a pas rempli la grille, frais à payer sous 15 jours ; e-mail obligatoire en ligne pour créer
+  l'espace parent (connexion par téléphone à étudier) ; durée de conservation des pièces des
+  dossiers refusés ; ajout d'un CAPTCHA (Cloudflare Turnstile) si le spam apparaît malgré les
+  protections. Le jeton du lien d'activation est masqué dans l'historique des envois (le
+  personnel ne peut pas activer un compte à la place du parent) ; le log technique du pilote
+  simulé, lui, contient le SMS complet.
 - Relances : J+5 et J+10 comptés depuis l'échéance (le 20 et le 25 du mois avec l'échéance au 15),
   envois en semaine seulement. À confirmer.
 - Paiement parent : le parent règle la totalité du reste dû (pas de paiement partiel en ligne).

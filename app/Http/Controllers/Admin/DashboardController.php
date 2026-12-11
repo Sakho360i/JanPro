@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Models\EnrolmentApplication;
 use App\Services\AdminDashboard;
 use Illuminate\Support\Carbon;
 use Illuminate\View\View;
@@ -23,6 +24,7 @@ class DashboardController extends Controller
             'late' => $dash->lateFamilies($lateStudents),
             'lateStudents' => $lateStudents->take(5),
             'methods' => $dash->paymentMethods(),
+            'pendingEnrolments' => EnrolmentApplication::pending()->count(),
         ]);
     }
 }

@@ -1,0 +1,32 @@
+/* JàngPro — module Inscriptions en ligne. Complète app.css (aucun style en ligne : CSP). */
+.public-form { max-width: 720px; margin: 0 auto; padding: 24px 16px 48px; }
+.public-form .brand { padding: 0 0 8px; color: var(--green-900); }
+.public-form h1 { font-size: 26px; }
+.public-form .lead { color: var(--muted); margin: 6px 0 18px; }
+.public-form .card { margin-bottom: 14px; }
+fieldset.card { border: 1px solid var(--line); }
+fieldset.card legend { font-weight: 700; font-size: 16px; padding: 0 6px; }
+.fields { display: grid; grid-template-columns: 1fr 1fr; gap: 0 14px; }
+.fields .wide { grid-column: 1 / -1; }
+select, input[type=date], input[type=tel], input[type=file], textarea { width: 100%; padding: 10px 12px; border: 1px solid var(--line); border-radius: 8px; font-size: 15px; background: #fff; font-family: inherit; }
+textarea { min-height: 80px; }
+.check { display: flex; gap: 8px; align-items: flex-start; font-weight: 500; }
+.check input { margin-top: 3px; }
+.hint { color: var(--muted); font-size: 12px; margin-top: 4px; }
+/* Champ piège : hors écran pour un humain, visible pour un robot qui lit le HTML. */
+.hp { position: absolute; left: -10000px; width: 1px; height: 1px; overflow: hidden; }
+.errors { background: var(--red-50); border: 1px solid #f3cfc6; color: var(--red-700); border-radius: 8px; padding: 10px 14px; margin-bottom: 14px; font-size: 14px; }
+.errors ul { margin: 6px 0 0; padding-left: 18px; }
+.ref { font-size: 24px; font-weight: 800; letter-spacing: .04em; color: var(--green-700); }
+.dl { display: grid; grid-template-columns: 170px 1fr; gap: 6px 12px; font-size: 14px; margin: 10px 0 0; }
+.dl dt { color: var(--muted); }
+.dl dd { margin: 0; }
+.warn { background: #fff4d6; border: 1px solid #f2dd9e; color: #6b4b00; border-radius: 8px; padding: 10px 14px; font-size: 14px; margin-bottom: 12px; }
+.choices { display: grid; gap: 6px; margin-top: 6px; }
+.choices label { margin: 0; font-weight: 500; display: flex; gap: 8px; align-items: flex-start; }
+.decision form + form { margin-top: 18px; padding-top: 14px; border-top: 1px solid var(--line); }
+.btn.danger { border-color: var(--red-700); color: var(--red-700); }
+.inline-form { display: inline; }
+.class-list { display: flex; flex-wrap: wrap; gap: 6px; }
+@media (max-width: 640px) { .fields { grid-template-columns: 1fr; } .dl { grid-template-columns: 1fr; } }
+.spaced { margin-top: 12px; }

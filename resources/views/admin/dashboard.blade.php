@@ -11,7 +11,7 @@
     </div>
     <div>
         <a class="btn" href="{{ route('admin.annonces.create') }}">Envoyer un message</a>
-        <button class="btn primary" type="button" disabled title="Module Inscriptions à venir">+ Nouvelle inscription</button>
+        <a class="btn primary" href="{{ route('admin.inscriptions.create') }}">+ Nouvelle inscription</a>
     </div>
 </div>
 
@@ -94,10 +94,10 @@
             <h2>À faire aujourd'hui</h2>
             <ul class="todo">
                 <li>Valider les bulletins du 1er trimestre (CM1, CM2)</li>
-                <li>3 pré-inscriptions en attente</li>
+                <li @class(['ok' => $pendingEnrolments === 0])><a href="{{ route('admin.inscriptions.index') }}">{{ $pendingEnrolments }} pré-inscription{{ $pendingEnrolments > 1 ? 's' : '' }} en attente</a></li>
                 <li class="ok">Réunion parents de 3e, samedi 10 h</li>
             </ul>
-            <p class="note">Liste d'exemple, reliée plus tard aux modules bulletins et inscriptions.</p>
+            <p class="note">Pré-inscriptions : nombre réel. Autres lignes : exemples, à relier aux modules.</p>
         </section>
     </div>
 </div>

@@ -28,12 +28,12 @@ class MonthlyInvoicer
 
         Student::query()
             ->whereHas('classroom', fn ($q) => $q->where('school_year_id', $year->id))
-            ->whereDoesntHave('fees', fn ($q) => $q->where('period', $period))
+            ->whereDoesntHave('fees', fn ($q) => $q->tuition()->where('period', $period))
             ->with('classroom')
             ->chunkById(200, function ($students) use ($period, $dueOn, &$created) {
                 foreach ($students as $student) {
                     $fee = Fee::firstOrCreate(
-                        ['student_id' => $student->id, 'period' => $period],
+                        ['student_id' => $student->id, 'kind' => 'mensualite', 'period' => $period],
                         ['amount' => $student->classroom->monthly_fee, 'due_on' => $dueOn],
                     );
                     if ($fee->wasRecentlyCreated) {
@@ -42,7 +42,7 @@ class MonthlyInvoicer
                 }
             });
 
-        $existing = Fee::where('period', $period)->count() - $created;
+        $existing = Fee::tuition()->where('period', $period)->count() - $created;
 
         return ['created' => $created, 'existing' => $existing, 'skipped' => false];
     }

@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Enums\MessageChannel;
+use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
@@ -18,7 +19,19 @@ class OutboundMessage extends Model
         'absence' => 'Absence / retard',
         'annonce' => 'Annonce',
         'message' => 'Message',
+        'inscription' => 'Inscription',
     ];
+
+    /**
+     * Le lien d'activation d'un compte parent ne doit pas rester lisible dans
+     * l'historique des envois (le personnel pourrait activer le compte à la
+     * place du parent) : le jeton est masqué dans le journal.
+     */
+    protected function body(): Attribute
+    {
+        return Attribute::make(set: fn (?string $value) => $value === null ? null
+            : preg_replace('#(/activer-mon-compte/)[A-Za-z0-9]+#', '$1[masqué]', $value));
+    }
 
     protected function casts(): array
     {
