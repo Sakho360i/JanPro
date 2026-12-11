@@ -60,7 +60,11 @@ class DemoLogbookSeeder extends Seeder
         $director = User::where('email', 'directeur@copak.test')->first();
 
         DB::transaction(function () use ($today, $director) {
-            $assignments = ClassroomSubject::with(['classroom', 'subject'])->whereNotNull('teacher_id')->get();
+            // Seulement M. Sène et Mme Touré : les autres enseignants fictifs
+            // (emplois du temps) gardent un cahier vide.
+            $teachers = User::whereIn('email', ['enseignant@copak.test', 'maths@copak.test'])->pluck('id');
+            $assignments = ClassroomSubject::with(['classroom', 'subject'])->whereIn('teacher_id', $teachers)
+                ->whereHas('classroom', fn ($q) => $q->whereIn('name', ['CM2 A', '4e B', '3e A']))->get();
 
             foreach ($assignments as $a) {
                 $list = self::LESSONS[$a->subject->name] ?? self::LESSONS['Mathématiques'];
