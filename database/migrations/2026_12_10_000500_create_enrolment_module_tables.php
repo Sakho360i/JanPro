@@ -10,13 +10,22 @@ return new class extends Migration
     {
         // Les frais d'inscription passent par le module paiements : une « somme due »
         // de nature « inscription » à côté des mensualités.
-        Schema::table('fees', function (Blueprint $table) {
-            $table->string('kind', 15)->default('mensualite')->after('student_id');
-        });
-        Schema::table('fees', function (Blueprint $table) {
-            $table->dropUnique(['student_id', 'period']);
-            $table->unique(['student_id', 'kind', 'period']);
-        });
+        // Le module cantine ajoute aussi cette colonne : chaque migration ne la crée que si elle manque.
+        if (! Schema::hasColumn('fees', 'kind')) {
+            Schema::table('fees', function (Blueprint $table) {
+                $table->string('kind', 15)->default('mensualite')->after('student_id');
+            });
+        }
+        if (Schema::hasIndex('fees', ['student_id', 'period'], 'unique')) {
+            Schema::table('fees', function (Blueprint $table) {
+                $table->dropUnique(['student_id', 'period']);
+            });
+        }
+        if (! Schema::hasIndex('fees', ['student_id', 'kind', 'period'], 'unique')) {
+            Schema::table('fees', function (Blueprint $table) {
+                $table->unique(['student_id', 'kind', 'period']);
+            });
+        }
 
         // Grille des frais d'inscription, fixée par la direction pour chaque année et chaque niveau.
         Schema::create('registration_fees', function (Blueprint $table) {
