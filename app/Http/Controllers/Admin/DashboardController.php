@@ -24,6 +24,8 @@ class DashboardController extends Controller
             'late' => $dash->lateFamilies($lateStudents),
             'lateStudents' => $lateStudents->take(5),
             'methods' => $dash->paymentMethods(),
+            'months' => $dash->monthlyFeeStatus(),
+            'activity' => $dash->recentActivity(),
             'pendingEnrolments' => EnrolmentApplication::pending()->count(),
         ]);
     }
