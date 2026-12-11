@@ -257,7 +257,7 @@ class MessagesModuleTest extends TestCase
         $sms = OutboundMessage::where('purpose', 'annonce')->get();
         $this->assertCount(3, $sms);
         $this->assertSame(1, $sms->where('recipient', '77 412 08 33')->count());
-        $this->assertStringStartsWith('Les Baobabs : Réunion des parents', $sms->first()->body);
+        $this->assertStringStartsWith('COPAK : Réunion des parents', $sms->first()->body);
         $this->assertSame($a->id, $sms->first()->announcement_id);
         $this->assertSame($this->admin->id, $sms->first()->sent_by);
         // Cloche : les deux comptes parents.
@@ -340,7 +340,7 @@ class MessagesModuleTest extends TestCase
 
         $sms = OutboundMessage::sole();
         $this->assertSame('sms', $sms->channel->value);
-        $this->assertSame('Les Baobabs (Pape) : Merci de passer me voir lundi à 12h.', $sms->body);
+        $this->assertSame('COPAK (Pape) : Merci de passer me voir lundi à 12h.', $sms->body);
         $this->assertSame('sms', Conversation::sole()->messages()->first()->channels);
     }
 

@@ -49,8 +49,8 @@ class DemoGradesSeeder extends Seeder
                 }
             }
 
-            $sene = User::where('email', 'enseignant@baobabs.test')->first();
-            $toure = User::where('email', 'maths@baobabs.test')->first();
+            $sene = User::where('email', 'enseignant@copak.test')->first();
+            $toure = User::where('email', 'maths@copak.test')->first();
             $classes = Classroom::where('school_year_id', $year->id)->get()->keyBy('name');
 
             foreach ($classes as $class) {
