@@ -55,5 +55,5 @@
         </tbody>
     </table>
 </section>
-<p class="note">Moyenne de matière = (moyenne des devoirs + composition) / 2 ; moyenne générale pondérée par les coefficients. Règles provisoires, réglables dans <code>config/notes.php</code>.</p>
+<p class="note">Moyenne de matière = moyenne des devoirs et de la composition (poids {{ implode(' / ', config('notes.weights')) }}) ; moyenne générale pondérée par les coefficients. Barème et appréciations réglables dans les <a href="{{ route('admin.reglages.edit') }}#notes">réglages de l'école</a>.</p>
 @endsection

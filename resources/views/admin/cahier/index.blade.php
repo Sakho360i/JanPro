@@ -59,5 +59,5 @@
         </tbody>
     </table>
 </section>
-<p class="note">Une matière est « en retard » si son enseignant n'a noté aucune séance depuis {{ config('cahier.stale_after_days') }} jours. Règles provisoires, réglables dans <code>config/cahier.php</code>.</p>
+<p class="note">Une matière est « en retard » si son enseignant n'a noté aucune séance depuis {{ config('cahier.stale_after_days') }} jours. Délai réglable dans les <a href="{{ route('admin.reglages.edit') }}#cahier">réglages de l'école</a>.</p>
 @endsection
