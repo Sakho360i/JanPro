@@ -35,6 +35,11 @@
                 <a href="{{ route('enseignant.notes') }}" @class(['active' => request()->routeIs('enseignant.notes', 'enseignant.evaluations.*')])>Saisie des notes</a>
             @endif
             @if (auth()->user()->isStaff())
+                <a href="{{ route('admin.cahier.index') }}" @class(['active' => request()->routeIs('admin.cahier.*')])>Cahier de textes</a>
+            @else
+                <a href="{{ route('enseignant.cahier.index') }}" @class(['active' => request()->routeIs('enseignant.cahier.*')])>Cahier de textes</a>
+            @endif
+            @if (auth()->user()->isStaff())
                 <a href="{{ route('admin.cantine.index') }}" @class(['active' => request()->routeIs('admin.cantine.*')])>Cantine</a>
             @endif
             @php($unreadNotifications = auth()->user()->unreadNotifications()->count())

@@ -64,3 +64,6 @@ require __DIR__.'/inscriptions.php';
 
 // Module « Cantine ».
 require __DIR__.'/cantine.php';
+
+// Module « Cahier de textes ».
+require __DIR__.'/cahier.php';

@@ -1,0 +1,25 @@
+/* JàngPro — module Cahier de textes. Complète app.css. */
+select, textarea { width: 100%; padding: 10px 12px; border: 1px solid var(--line); border-radius: 8px; font: inherit; font-size: 15px; background: #fff; }
+textarea { resize: vertical; }
+.homework-fields { border: 1px dashed var(--line); border-radius: 10px; padding: 4px 12px 12px; margin: 16px 0; }
+.homework-fields legend { font-size: 13px; font-weight: 700; padding: 0 6px; color: var(--green-700); }
+.segmented.three { margin-top: 4px; }
+.lesson { border-top: 1px solid var(--line); padding: 10px 0; font-size: 14px; }
+.lesson:first-of-type { border-top: 0; }
+.lesson-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.lesson .note { margin: 0; }
+.hw { background: #fff4d6; color: #6b4b00; border-radius: 8px; padding: 6px 10px; margin: 6px 0 0; font-size: 13px; }
+.logbook-class { font-size: 14px; margin: 14px 0 4px; color: var(--green-900); }
+.homework-list { list-style: none; padding: 0; margin: 0; }
+.homework-list li { display: grid; grid-template-columns: 92px 1fr; gap: 10px; padding: 8px 0; border-top: 1px solid var(--line); font-size: 14px; }
+.homework-list li:first-child { border-top: 0; }
+.homework-list .due, .homework-list .kind { font-size: 12px; font-weight: 700; color: var(--muted); }
+.homework-list li.test .kind { color: var(--red-700); }
+.homework-list .note { margin: 0; }
+.week-nav { display: flex; gap: 8px; flex-wrap: wrap; }
+.logbook-grid { align-items: start; }
+.logbook-day { padding: 14px 18px; border-top: 1px solid var(--line); }
+.logbook-day:first-child { border-top: 0; }
+.logbook-day h2 { font-size: 15px; margin-bottom: 4px; }
+.children { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 10px; }
+.danger-zone { margin-top: 18px; text-align: center; }
