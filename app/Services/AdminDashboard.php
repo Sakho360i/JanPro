@@ -157,12 +157,17 @@ class AdminDashboard
             if ($start && $month->lt($start)) {
                 continue;
             }
-            $fees = Fee::tuition()->where('period', $month->format('Y-m'))->withSum('payments', 'amount')->get();
+            // Compté en SQL : charger chaque mensualité coûte cher avec des milliers d'élèves.
+            $paidOf = '(select coalesce(sum(p.amount), 0) from payments p where p.fee_id = fees.id)';
+            $counts = Fee::tuition()->where('period', $month->format('Y-m'))->toBase()
+                ->selectRaw("sum(case when amount <= $paidOf then 1 else 0 end) as paid")
+                ->selectRaw("sum(case when amount > $paidOf and due_on < ? then 1 else 0 end) as late", [$this->today->toDateString()])
+                ->first();
             $rows[] = [
                 'period' => $month->format('Y-m'),
                 'label' => ucfirst($month->locale('fr')->isoFormat('MMM')),
-                'paid' => $fees->filter(fn (Fee $f) => $f->isPaid())->count(),
-                'late' => $fees->filter(fn (Fee $f) => ! $f->isPaid() && $f->due_on->lt($this->today))->count(),
+                'paid' => (int) $counts->paid,
+                'late' => (int) $counts->late,
             ];
         }
 

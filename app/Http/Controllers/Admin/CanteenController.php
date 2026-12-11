@@ -251,8 +251,8 @@ class CanteenController extends Controller
     private function search($query, string $term): void
     {
         $like = '%'.str_replace(['\\', '%', '_'], ['\\\\', '\\%', '\\_'], mb_substr(trim($term), 0, 40)).'%';
-        $query->where('students.first_name', 'like', $like)
-            ->orWhere('students.last_name', 'like', $like)
-            ->orWhere('students.matricule', 'like', $like);
+        $query->whereLike('students.first_name', $like)
+            ->orWhereLike('students.last_name', $like)
+            ->orWhereLike('students.matricule', $like);
     }
 }

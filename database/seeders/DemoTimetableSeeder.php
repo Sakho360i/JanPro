@@ -188,7 +188,9 @@ class DemoTimetableSeeder extends Seeder
 
     private function newTeacher(): User
     {
-        $name = self::NAMES[$this->nameIndex++] ?? throw new RuntimeException('Plus de noms d\'enseignants disponibles.');
+        // Grand effectif (DEMO_EFFECTIF) : la liste est reprise avec un numéro (« Mme Faye 2 »).
+        $round = intdiv($this->nameIndex, count(self::NAMES));
+        $name = self::NAMES[$this->nameIndex++ % count(self::NAMES)].($round ? ' '.($round + 1) : '');
         $user = new User(['name' => $name, 'email' => 'prof.'.Str::slug(Str::after($name, ' ')).'@copak.test', 'password' => $this->password]);
         $user->role = Role::Enseignant;
         $user->email_verified_at = now();

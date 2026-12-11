@@ -35,6 +35,7 @@ class PaymentRecorder
         return $student->fees()
             ->withSum('payments', 'amount')
             ->orderBy('period')
+            ->orderBy('id') // à période égale (inscription et mensualité du même mois), la plus ancienne d'abord
             ->get()
             ->filter(fn (Fee $fee) => $fee->balance() > 0)
             ->values();

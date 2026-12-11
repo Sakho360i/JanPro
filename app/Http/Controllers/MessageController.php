@@ -63,9 +63,9 @@ class MessageController extends Controller
             $q = trim((string) $request->query('q', ''));
             $matches = Student::query()->visibleTo($user)->with('classroom')
                 ->when($q !== '', fn ($query) => $query->where(fn ($w) => $w
-                    ->where('first_name', 'like', "%{$q}%")
-                    ->orWhere('last_name', 'like', "%{$q}%")
-                    ->orWhere('matricule', 'like', "%{$q}%")))
+                    ->whereLike('first_name', "%{$q}%")
+                    ->orWhereLike('last_name', "%{$q}%")
+                    ->orWhereLike('matricule', "%{$q}%")))
                 ->when($q === '' && $user->role !== Role::Parent && $user->role !== Role::Enseignant, fn ($query) => $query->whereRaw('1 = 0'))
                 ->orderBy('last_name')->orderBy('first_name')->limit(20)->get();
         }

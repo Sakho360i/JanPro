@@ -18,9 +18,9 @@ class StudentController extends Controller
             ->visibleTo($request->user())
             ->with('classroom')
             ->when($search !== '', fn ($q) => $q->where(fn ($w) => $w
-                ->where('last_name', 'like', "%{$search}%")
-                ->orWhere('first_name', 'like', "%{$search}%")
-                ->orWhere('matricule', 'like', "%{$search}%")))
+                ->whereLike('last_name', "%{$search}%")
+                ->orWhereLike('first_name', "%{$search}%")
+                ->orWhereLike('matricule', "%{$search}%")))
             ->orderBy('last_name')->orderBy('first_name')
             ->paginate(25)
             ->withQueryString();

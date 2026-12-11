@@ -16,7 +16,7 @@ use Illuminate\Support\Facades\DB;
  *  - en retard : au moins une mensualité échue non soldée (tous mois confondus) ;
  *  - payée : la mensualité du mois est soldée et rien n'est en retard ;
  *  - en attente : la mensualité du mois n'est pas soldée mais pas encore échue.
- * Tout est calculé en SQL pour filtrer, compter et paginer sans charger les 642 élèves.
+ * Tout est calculé en SQL pour filtrer, compter et paginer sans charger tous les élèves.
  */
 class TuitionBoard
 {
@@ -40,17 +40,29 @@ class TuitionBoard
     {
         $today = $this->today->toDateString();
         $period = $this->period();
-        $paidOf = '(select coalesce(sum(p.amount), 0) from payments p where p.fee_id = f.id)';
+
+        // Un seul passage sur les mensualités et les paiements, regroupé par élève (plutôt que
+        // six sous-requêtes par élève) : la liste reste rapide avec plusieurs milliers d'élèves.
+        $paid = DB::table('payments')->select('fee_id')->selectRaw('sum(amount) as paid')->groupBy('fee_id');
+        $current = "f.kind = 'mensualite' and f.period = ?";
+        $perStudent = DB::table('fees as f')
+            ->leftJoinSub($paid, 'p', 'p.fee_id', '=', 'f.id')
+            ->select('f.student_id')
+            ->selectRaw("max(case when $current then f.id end) as current_fee_id", [$period])
+            ->selectRaw("max(case when $current then f.amount end) as current_amount", [$period])
+            ->selectRaw("sum(case when $current then coalesce(p.paid, 0) else 0 end) as current_paid", [$period])
+            ->selectRaw('sum(case when f.due_on < ? then f.amount - coalesce(p.paid, 0) else 0 end) as overdue_balance', [$today])
+            ->selectRaw('min(case when f.due_on < ? and f.amount > coalesce(p.paid, 0) then f.due_on end) as oldest_overdue', [$today])
+            ->selectRaw('sum(f.amount - coalesce(p.paid, 0)) as total_balance')
+            ->groupBy('f.student_id');
 
         $inner = Student::query()
             ->leftJoin('classrooms', 'classrooms.id', '=', 'students.classroom_id')
-            ->select('students.*', 'classrooms.name as classroom_name')
-            ->selectRaw('(select f.id from fees f where f.student_id = students.id and f.kind = ? and f.period = ?) as current_fee_id', ['mensualite', $period])
-            ->selectRaw('(select f.amount from fees f where f.student_id = students.id and f.kind = ? and f.period = ?) as current_amount', ['mensualite', $period])
-            ->selectRaw("(select coalesce(sum($paidOf), 0) from fees f where f.student_id = students.id and f.kind = ? and f.period = ?) as current_paid", ['mensualite', $period])
-            ->selectRaw("(select coalesce(sum(f.amount - $paidOf), 0) from fees f where f.student_id = students.id and f.due_on < ?) as overdue_balance", [$today])
-            ->selectRaw("(select min(f.due_on) from fees f where f.student_id = students.id and f.due_on < ? and f.amount > $paidOf) as oldest_overdue", [$today])
-            ->selectRaw("(select coalesce(sum(f.amount - $paidOf), 0) from fees f where f.student_id = students.id) as total_balance");
+            ->leftJoinSub($perStudent, 'fs', 'fs.student_id', '=', 'students.id')
+            ->select('students.*', 'classrooms.name as classroom_name', 'fs.current_fee_id', 'fs.current_amount', 'fs.oldest_overdue')
+            ->selectRaw('coalesce(fs.current_paid, 0) as current_paid')
+            ->selectRaw('coalesce(fs.overdue_balance, 0) as overdue_balance')
+            ->selectRaw('coalesce(fs.total_balance, 0) as total_balance');
 
         if ($year = SchoolYear::current()) {
             $inner->where('classrooms.school_year_id', $year->id);
@@ -65,10 +77,10 @@ class TuitionBoard
         foreach (preg_split('/\s+/', trim((string) $search), -1, PREG_SPLIT_NO_EMPTY) as $term) {
             $like = '%'.str_replace(['\\', '%', '_'], ['\\\\', '\\%', '\\_'], mb_substr($term, 0, 40)).'%';
             $query->where(fn (Builder $q) => $q
-                ->where('first_name', 'like', $like)
-                ->orWhere('last_name', 'like', $like)
-                ->orWhere('matricule', 'like', $like)
-                ->orWhere('classroom_name', 'like', $like));
+                ->whereLike('first_name', $like)
+                ->orWhereLike('last_name', $like)
+                ->orWhereLike('matricule', $like)
+                ->orWhereLike('classroom_name', $like));
         }
 
         return $query;

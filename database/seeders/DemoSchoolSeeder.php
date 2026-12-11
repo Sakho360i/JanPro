@@ -49,7 +49,16 @@ class DemoSchoolSeeder extends Seeder
         ['Tle S1', 'Tle', Cycle::Lycee, 50000], ['Tle S2', 'Tle', Cycle::Lycee, 50000], ['Tle L', 'Tle', Cycle::Lycee, 50000],
     ];
 
+    /** Effectif par défaut de la démo. DEMO_EFFECTIF (ex. 3000) en génère davantage pour les tests de charge. */
     private const TOTAL_STUDENTS = 642;
+
+    /** Au-delà de l'effectif par défaut : élèves visés par classe (des sections sont ajoutées). */
+    private const PER_CLASS = 45;
+
+    /** Même mot de passe pour tous les comptes parents générés : un seul calcul de hachage. */
+    private ?string $parentHash = null;
+
+    private int $parentAccounts = 0;
 
     private int $seq = 0;
 
@@ -66,12 +75,15 @@ class DemoSchoolSeeder extends Seeder
         $today = Carbon::today();
         $password = env('DEMO_PASSWORD') ?: 'demo-copak-2026'; // une valeur vide dans .env ne doit pas donner un mot de passe vide
 
-        DB::transaction(function () use ($today, $password) {
+        $total = max(self::TOTAL_STUDENTS, (int) env('DEMO_EFFECTIF', self::TOTAL_STUDENTS));
+        $large = $total > self::TOTAL_STUDENTS;
+
+        DB::transaction(function () use ($today, $password, $total, $large) {
             $year = SchoolYear::create([
                 'label' => '2026-2027', 'starts_on' => '2026-10-01', 'ends_on' => '2027-07-31', 'is_current' => true,
             ]);
 
-            $classes = collect(self::CLASSES)->mapWithKeys(fn ($c) => [$c[0] => Classroom::create([
+            $classes = collect($this->classList($total))->mapWithKeys(fn ($c) => [$c[0] => Classroom::create([
                 'school_year_id' => $year->id, 'name' => $c[0], 'level' => $c[1], 'cycle' => $c[2], 'monthly_fee' => $c[3],
             ])]);
 
@@ -116,7 +128,11 @@ class DemoSchoolSeeder extends Seeder
             // Reste des effectifs, répartis entre les classes. Fratries : ~15 % des familles.
             $classList = $classes->values();
             $lastGuardian = null;
-            while ($students->count() < self::TOTAL_STUDENTS) {
+            if ($large) {
+                // Grand effectif : chaque famille a un compte parent (parent.<n>@copak.test), pour les tests de charge.
+                $this->parentHash = \Illuminate\Support\Facades\Hash::make($password);
+            }
+            while ($students->count() < $total) {
                 $class = $classList[$students->count() % $classList->count()];
                 $g = mt_rand(0, 1) ? 'F' : 'M';
                 $last = $this->pick(self::LAST);
@@ -133,7 +149,8 @@ class DemoSchoolSeeder extends Seeder
             }
 
             $this->seedFees($students, $today, $year, $director, $forcedLate);
-            $this->seedAttendance($students, $today, $teacher);
+            // Grand effectif : tout l'historique d'appel depuis la rentrée, pas seulement 10 jours.
+            $this->seedAttendance($students, $today, $teacher, $large ? $year->starts_on : null);
         });
     }
 
@@ -192,10 +209,10 @@ class DemoSchoolSeeder extends Seeder
      * dont quelques retards. Les parents des absents et retards du jour ont été « prévenus »
      * (SMS simulé), et quelques justificatifs attendent l'examen de la direction.
      */
-    private function seedAttendance($students, Carbon $today, User $teacher): void
+    private function seedAttendance($students, Carbon $today, User $teacher, ?Carbon $since = null): void
     {
         $days = [];
-        for ($d = $today->copy(); count($days) < 10; $d->subDay()) {
+        for ($d = $today->copy(); $since ? $d->gte($since) : count($days) < 10; $d->subDay()) {
             if (! $d->isWeekend()) {
                 $days[] = $d->copy();
             }
@@ -244,6 +261,33 @@ class DemoSchoolSeeder extends Seeder
         }
     }
 
+    /**
+     * Classes de la démo. Pour un grand effectif, des sections sont ajoutées à chaque niveau
+     * (CI B, 6e C, Tle S3...) pour garder environ PER_CLASS élèves par classe.
+     */
+    private function classList(int $total): array
+    {
+        $list = self::CLASSES;
+        $extra = (int) ceil($total / self::PER_CLASS) - count($list);
+        $levels = array_values(array_unique(array_column($list, 1)));
+        $used = array_column($list, 0);
+        for ($i = 0; $i < $extra; $i++) {
+            $level = $levels[$i % count($levels)];
+            $model = collect($list)->firstWhere(1, $level);
+            // Lycée : séries scientifiques numérotées (S3, S4...) ; ailleurs, lettres suivantes (sans L).
+            for ($n = 1; ; $n++) {
+                $name = in_array($level, ['2nde', '1ère', 'Tle'], true) ? "$level S".($n + 2) : $level.' '.chr(ord('A') + $n);
+                if (! in_array($name, $used, true) && ! str_ends_with($name, ' L')) {
+                    break;
+                }
+            }
+            $used[] = $name;
+            $list[] = [$name, $level, $model[2], $model[3]];
+        }
+
+        return $list;
+    }
+
     private function user(string $name, string $email, Role $role, string $password): User
     {
         $user = new User(['name' => $name, 'email' => $email, 'password' => $password]);
@@ -256,6 +300,12 @@ class DemoSchoolSeeder extends Seeder
 
     private function guardian(string $first, string $last, string $phone, ?User $account = null): Guardian
     {
+        if (! $account && $this->parentHash) {
+            $account = new User(['name' => $first.' '.$last, 'email' => sprintf('parent.%04d@copak.test', ++$this->parentAccounts), 'password' => $this->parentHash]);
+            $account->role = Role::Parent;
+            $account->email_verified_at = now();
+            $account->save();
+        }
         $g = new Guardian(['first_name' => $first, 'last_name' => $last, 'phone' => $phone]);
         $g->user_id = $account?->id;
         $g->save();
