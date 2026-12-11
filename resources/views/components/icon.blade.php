@@ -15,6 +15,7 @@
     @case('history')<path d="M3.5 12a8.5 8.5 0 1 0 2.5-6"/><path d="M3 4v4h4"/><path d="M12 8v4.5l3 2"/>@break
     @case('settings')<circle cx="12" cy="12" r="3"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M5.3 18.7l2.1-2.1M16.6 7.4l2.1-2.1"/>@break
     @case('search')<circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/>@break
+    @case('notebook')<rect x="5" y="3" width="14" height="18" rx="2"/><path d="M5 7H3.5M5 12H3.5M5 17H3.5"/><path d="M9 8h6M9 12h6M9 16h3"/>@break
     @case('calendar')<rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/><path d="M8 14h3"/>@break
     @case('coins')<ellipse cx="9" cy="7" rx="5.5" ry="2.5"/><path d="M3.5 7v4c0 1.4 2.5 2.5 5.5 2.5s5.5-1.1 5.5-2.5V7"/><path d="M9.5 16.5c.9.3 2 .5 3.5.5 3 0 5.5-1.1 5.5-2.5v-4c0-1.2-1.8-2.2-4.2-2.4"/><path d="M18.5 14.5v4c0 1.4-2.5 2.5-5.5 2.5-1.8 0-3.4-.4-4.4-1"/>@break
     @case('family')<circle cx="7.5" cy="6.5" r="2.5"/><circle cx="16.5" cy="6.5" r="2.5"/><circle cx="12" cy="13" r="2"/><path d="M3 20v-4a4 4 0 0 1 4-4h1"/><path d="M21 20v-4a4 4 0 0 0-4-4h-1"/><path d="M9 20.5v-1.5a3 3 0 0 1 6 0v1.5"/>@break

@@ -67,3 +67,6 @@ require __DIR__.'/cantine.php';
 
 // Module « Emplois du temps ».
 require __DIR__.'/emplois.php';
+
+// Module « Cahier de textes ».
+require __DIR__.'/cahier.php';

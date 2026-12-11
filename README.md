@@ -257,6 +257,8 @@ Ce montage est réservé à la démonstration : base SQLite éphémère, servie 
   (pas de semaines A/B ni de changements ponctuels) ; la direction et le secrétariat peuvent tous
   deux modifier les grilles ; l'enseignant d'une heure peut différer de celui qui saisit les notes.
 
-## Modules à venir
-
-Cahier de textes.
+- Cahier de textes (provisoire, `config/cahier.php`) : une ligne par séance avec le travail à faire
+  éventuel (exercices, leçon, contrôle) ; semaine du lundi au samedi ; pas de séance notée à
+  l'avance, rattrapage jusqu'à 14 jours ; matière « en retard » après 7 jours sans séance ; le
+  parent voit le travail des 14 prochains jours, sans notification à chaque devoir ; visa
+  hebdomadaire par classe réservé à la direction, qui verrouille la semaine.
