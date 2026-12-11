@@ -4,7 +4,9 @@ namespace App\Services;
 
 use App\Enums\AttendanceStatus;
 use App\Enums\PaymentMethod;
+use App\Models\Announcement;
 use App\Models\AttendanceRecord;
+use App\Models\EnrolmentApplication;
 use App\Models\Fee;
 use App\Models\Payment;
 use App\Models\SchoolYear;
@@ -137,5 +139,74 @@ class AdminDashboard
             'method' => $m,
             'percent' => $all > 0 ? (int) round(100 * ($sums[$m->value] ?? 0) / $all) : 0,
         ])->all();
+    }
+
+    /**
+     * Mensualités des derniers mois : nombre d'élèves à jour et en retard par mois
+     * (mois en cours compris ; une mensualité pas encore échue n'est pas comptée).
+     *
+     * @return list<array{period:string, label:string, paid:int, late:int}>
+     */
+    public function monthlyFeeStatus(int $months = 5): array
+    {
+        // Pas de mois avant la rentrée de l'année scolaire en cours.
+        $start = SchoolYear::current()?->starts_on?->copy()->startOfMonth();
+        $rows = [];
+        for ($i = $months - 1; $i >= 0; $i--) {
+            $month = $this->today->copy()->startOfMonth()->subMonthsNoOverflow($i);
+            if ($start && $month->lt($start)) {
+                continue;
+            }
+            $fees = Fee::tuition()->where('period', $month->format('Y-m'))->withSum('payments', 'amount')->get();
+            $rows[] = [
+                'period' => $month->format('Y-m'),
+                'label' => ucfirst($month->locale('fr')->isoFormat('MMM')),
+                'paid' => $fees->filter(fn (Fee $f) => $f->isPaid())->count(),
+                'late' => $fees->filter(fn (Fee $f) => ! $f->isPaid() && $f->due_on->lt($this->today))->count(),
+            ];
+        }
+
+        return $rows;
+    }
+
+    /**
+     * Derniers événements de l'école (paiements, demandes d'inscription, annonces),
+     * du plus récent au plus ancien.
+     *
+     * @return Collection<int, array{at: CarbonInterface, kind:string, text:string}>
+     */
+    public function recentActivity(int $limit = 4): Collection
+    {
+        // Pas d'événement « dans le futur » (paiements de démonstration datés plus tard dans la journée).
+        $now = $this->today->isToday() ? \Illuminate\Support\Carbon::now() : $this->today->copy()->endOfDay();
+        $perKind = max(1, intdiv($limit, 2));
+
+        $payments = Payment::query()->with('fee.student')->where('paid_at', '<=', $now)
+            ->latest('paid_at')->take($perKind)->get()
+            ->map(fn (Payment $p) => [
+                'at' => $p->paid_at,
+                'kind' => 'paiement',
+                'text' => 'Paiement reçu pour '.($p->fee?->student?->full_name ?? 'un élève').' ('.\App\Support\Fcfa::format($p->amount).' FCFA)',
+            ]);
+
+        $applications = EnrolmentApplication::query()->where('created_at', '<=', $now)->latest()->take($perKind)->get()
+            ->map(fn (EnrolmentApplication $a) => [
+                'at' => $a->created_at,
+                'kind' => 'inscription',
+                'text' => "Demande d'inscription : ".$a->full_name.' ('.$a->desired_level.')',
+            ]);
+
+        $announcements = Announcement::query()->whereNotNull('sent_at')->where('sent_at', '<=', $now)->latest('sent_at')->take($perKind)->get()
+            ->map(fn (Announcement $a) => [
+                'at' => $a->sent_at,
+                'kind' => 'annonce',
+                'text' => 'Annonce : '.$a->title,
+            ]);
+
+        return $payments->concat($applications)->concat($announcements)
+            ->filter(fn (array $e) => $e['at'] !== null && $e['at']->lte($now))
+            ->sortByDesc(fn (array $e) => $e['at']->timestamp)
+            ->take($limit)
+            ->values();
     }
 }
