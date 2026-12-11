@@ -27,9 +27,10 @@ class ResultsController extends Controller
 
         $classrooms = Classroom::where('school_year_id', $term->school_year_id)->orderBy('id')->get();
         $validations = TermValidation::where('term_id', $term->id)->get()->keyBy('classroom_id');
+        $all = TermResults::forMany($classrooms, $term);
         $rows = $classrooms->map(fn (Classroom $c) => [
             'classroom' => $c,
-            'results' => $results = TermResults::for($c, $term),
+            'results' => $results = $all[$c->id],
             'progress' => $results->progress(),
             'validation' => $validations->get($c->id),
         ]);

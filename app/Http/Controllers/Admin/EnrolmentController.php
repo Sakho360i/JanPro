@@ -42,9 +42,9 @@ class EnrolmentController extends Controller
         }
         foreach (preg_split('/\s+/', (string) $search, -1, PREG_SPLIT_NO_EMPTY) as $term) {
             $like = '%'.str_replace(['\\', '%', '_'], ['\\\\', '\\%', '\\_'], mb_substr($term, 0, 40)).'%';
-            $query->where(fn ($q) => $q->where('first_name', 'like', $like)->orWhere('last_name', 'like', $like)
-                ->orWhere('reference', 'like', $like)->orWhere('guardian_phone', 'like', $like)
-                ->orWhere('guardian_last_name', 'like', $like));
+            $query->where(fn ($q) => $q->whereLike('first_name', $like)->orWhereLike('last_name', $like)
+                ->orWhereLike('reference', $like)->orWhereLike('guardian_phone', $like)
+                ->orWhereLike('guardian_last_name', $like));
         }
 
         $counts = EnrolmentApplication::query()->selectRaw('status, count(*) as n')->groupBy('status')->pluck('n', 'status');

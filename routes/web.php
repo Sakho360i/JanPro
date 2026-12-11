@@ -47,9 +47,9 @@ Route::middleware('auth')->group(function () {
     Route::middleware('role:parent')->prefix('parent')->name('parent.')->group(function () {
         Route::get('/', ParentHome::class)->name('accueil');
         Route::post('/paiements', [ParentPayment::class, 'store'])->name('payments.store')->middleware('throttle:10,1');
-        Route::get('/paiements/{intent}', [ParentPayment::class, 'show'])->name('payments.show');
-        Route::post('/paiements/{intent}/confirmer', [ParentPayment::class, 'confirm'])->name('payments.confirm');
-        Route::post('/paiements/{intent}/annuler', [ParentPayment::class, 'cancel'])->name('payments.cancel');
+        Route::get('/paiements/{intent}', [ParentPayment::class, 'show'])->name('payments.show')->whereUuid('intent');
+        Route::post('/paiements/{intent}/confirmer', [ParentPayment::class, 'confirm'])->name('payments.confirm')->whereUuid('intent');
+        Route::post('/paiements/{intent}/annuler', [ParentPayment::class, 'cancel'])->name('payments.cancel')->whereUuid('intent');
         Route::get('/recus/{receipt}', [ParentPayment::class, 'receipt'])->name('receipts.show');
     });
 

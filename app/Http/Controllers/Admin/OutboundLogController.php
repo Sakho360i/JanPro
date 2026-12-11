@@ -29,8 +29,8 @@ class OutboundLogController extends Controller
             ->when($filters['du'] ?? null, fn ($q, $v) => $q->where('created_at', '>=', Carbon::parse($v)->startOfDay()))
             ->when($filters['au'] ?? null, fn ($q, $v) => $q->where('created_at', '<=', Carbon::parse($v)->endOfDay()))
             ->when($filters['q'] ?? null, fn ($q, $v) => $q->where(fn ($w) => $w
-                ->where('recipient', 'like', "%{$v}%")
-                ->orWhereHas('student', fn ($s) => $s->where('first_name', 'like', "%{$v}%")->orWhere('last_name', 'like', "%{$v}%"))));
+                ->whereLike('recipient', "%{$v}%")
+                ->orWhereHas('student', fn ($s) => $s->whereLike('first_name', "%{$v}%")->orWhereLike('last_name', "%{$v}%"))));
 
         $totals = (clone $query)->reorder()->selectRaw('channel, count(*) as n')->groupBy('channel')->pluck('n', 'channel');
 

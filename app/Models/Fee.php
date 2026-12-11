@@ -73,7 +73,13 @@ class Fee extends Model
 
     public function paidAmount(): int
     {
-        return (int) ($this->payments_sum_amount ?? $this->payments()->sum('amount'));
+        // withSum('payments', 'amount') donne NULL quand rien n'est payé : ce n'est pas une
+        // raison de refaire une requête (sinon une requête par mensualité impayée).
+        if (array_key_exists('payments_sum_amount', $this->attributes)) {
+            return (int) $this->payments_sum_amount;
+        }
+
+        return (int) ($this->relationLoaded('payments') ? $this->payments->sum('amount') : $this->payments()->sum('amount'));
     }
 
     public function balance(): int
