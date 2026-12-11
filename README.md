@@ -129,6 +129,25 @@ Tests : `php artisan test`.
     dossier (0 = pas de frais). Le secrétariat consulte la grille sans la modifier.
   - Réglages dans `config/inscriptions.php` (montants par défaut si la grille est vide).
 
+- **Messages / Communication parents** :
+  - *Conversations* (`/messages`, tous les rôles) : un fil = un tuteur, un enfant, et la direction
+    ou un enseignant. Le parent écrit à la direction ou à un enseignant de la classe de son enfant ;
+    l'enseignant aux parents de ses élèves ; la direction et le secrétariat à tous. Texte et/ou
+    **message vocal** (fichier du dictaphone du téléphone, disque privé, lu après contrôle d'accès).
+    Messages « Lu », non lus en gras.
+  - *Canal* : l'école peut prévenir aussi par SMS ou WhatsApp (simulés, via `MessageGateway`).
+    Si le parent a l'application, le SMS n'est qu'une alerte (le contenu reste dans l'app) ; sans
+    compte, le texte part par SMS et doit tenir en 2 SMS.
+  - *Annonces* (`/admin/annonces`, bouton « Envoyer un message » du tableau de bord) : toute
+    l'école, un niveau ou une classe ; application toujours, SMS et WhatsApp en option avec une
+    version courte (compteur de caractères, ç/ê/ô remplacés pour rester à 160 caractères par SMS).
+    Un SMS par famille, même avec plusieurs enfants. Suivi : familles, lus dans l'app, SMS envoyés.
+  - *Cloche* : notifications dans l'application (nouveau message, nouvelle annonce), pour les
+    parents (en haut de l'écran mobile) et pour l'école (menu « Notifications »).
+  - *Historique des envois* (`/admin/envois`) : tous les SMS / WhatsApp / appels (relances, reçus,
+    absences, annonces, messages), filtres par canal, motif, dates, élève ou numéro.
+  - Réglages dans `config/messages.php` (signature SMS, 2 SMS au plus, taille des vocaux).
+
 ## Sécurité et protection des données des élèves
 
 - Pas de création de compte publique : le formulaire de pré-inscription crée un dossier, pas
@@ -144,7 +163,12 @@ Tests : `php artisan test`.
   sessions chiffrées, en-têtes de sécurité (CSP stricte, anti-iframe, `no-store` sur les pages connectées).
 - Le seeder de démonstration refuse de tourner en production.
 - Chaque règle d'accès est couverte par un test (`tests/Feature/AccessControlTest.php`,
-  `tests/Feature/AttendanceModuleTest.php` pour l'appel).
+  `tests/Feature/AttendanceModuleTest.php` pour l'appel, `tests/Feature/MessagesModuleTest.php`
+  pour les messages).
+- Messages : un parent ne voit que les fils et annonces de ses enfants (accès perdu si l'enfant
+  n'est plus rattaché) ; un enseignant ne voit que ses fils, pour des élèves de ses classes, sans
+  téléphone des tuteurs ; le secrétariat voit les fils de la direction ; la direction voit tout,
+  mais lit les fils des enseignants sans pouvoir y répondre. Un parent ne peut pas déclencher de SMS.
 
 ## Points à trancher avec l'école
 
@@ -156,8 +180,9 @@ Tests : `php artisan test`.
   tant que la direction n'a pas rempli la grille, frais à payer sous 15 jours ; e-mail obligatoire en ligne pour créer
   l'espace parent (connexion par téléphone à étudier) ; durée de conservation des pièces des
   dossiers refusés ; ajout d'un CAPTCHA (Cloudflare Turnstile) si le spam apparaît malgré les
-  protections. Le lien d'activation figure dans le journal des SMS simulés : à masquer avec un
-  vrai fournisseur SMS.
+  protections. Le jeton du lien d'activation est masqué dans l'historique des envois (le
+  personnel ne peut pas activer un compte à la place du parent) ; le log technique du pilote
+  simulé, lui, contient le SMS complet.
 - Relances : J+5 et J+10 comptés depuis l'échéance (le 20 et le 25 du mois avec l'échéance au 15),
   envois en semaine seulement. À confirmer.
 - Paiement parent : le parent règle la totalité du reste dû (pas de paiement partiel en ligne).
@@ -173,8 +198,14 @@ Tests : `php artisan test`.
   Coefficients de démonstration (ex. maths 4 au collège, 5 en série S). Trimestres : 1er
   du 1er oct. au 19 déc. (bulletins le 18 déc.), 2e du 5 janv. au 26 mars, 3e du 6 avril au 10 juillet.
 
+- Messages (provisoire) : la direction lit tous les fils (y compris ceux des enseignants, en lecture
+  seule) ; le secrétariat seulement ceux de la direction. Annonces réservées à la direction et au
+  secrétariat (pas aux enseignants). SMS signés « Les Baobabs », 2 SMS au plus. Message vocal :
+  fichier enregistré sur le téléphone (pas d'enregistrement dans le navigateur, le micro reste bloqué
+  par les en-têtes de sécurité). Envoi des annonces synchrone (à passer en file d'attente avec un vrai
+  fournisseur SMS).
+
 ## Modules à venir
 
-Inscriptions en ligne, communication
-parents, cahier de textes, cantine,
+Inscriptions en ligne, cahier de textes, cantine,
 emplois du temps.

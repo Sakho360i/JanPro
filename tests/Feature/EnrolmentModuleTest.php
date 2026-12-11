@@ -27,6 +27,7 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Crypt;
+use Illuminate\Support\Facades\Password;
 use Illuminate\Support\Facades\Storage;
 use Tests\TestCase;
 
@@ -328,10 +329,10 @@ class EnrolmentModuleTest extends TestCase
         $sms = OutboundMessage::where('purpose', 'inscription')->sole();
         $this->assertSame('77 318 52 40', $sms->recipient);
         $this->assertStringContainsString(Fcfa::format(20000).' FCFA', $sms->body);
-        $this->assertStringContainsString('/activer-mon-compte/', $sms->body);
+        $this->assertStringContainsString('/activer-mon-compte/[masqué]', $sms->body); // jeton absent du journal
 
         // Le parent active son compte avec le lien reçu, puis voit son enfant et lui seul.
-        preg_match('#/activer-mon-compte/([^?\s]+)#', $sms->body, $m);
+        $m = [1 => Password::broker('invitations')->createToken($user)];
         auth()->logout();
         $this->get('/activer-mon-compte/'.$m[1].'?email='.urlencode($user->email))->assertOk();
         $this->post('/activer-mon-compte', ['token' => $m[1], 'email' => $user->email, 'password' => 'teranga-2027', 'password_confirmation' => 'teranga-2027'])
@@ -344,8 +345,8 @@ class EnrolmentModuleTest extends TestCase
     public function test_invitation_link_cannot_be_reused_or_forged(): void
     {
         $application = $this->application();
-        app(EnrolmentDecision::class)->approve($application, $this->cp, null, 'ndeye.gueye@exemple.test', $this->staff());
-        preg_match('#/activer-mon-compte/([^?\s]+)#', OutboundMessage::sole()->body, $m);
+        $result = app(EnrolmentDecision::class)->approve($application, $this->cp, null, 'ndeye.gueye@exemple.test', $this->staff());
+        preg_match('#/activer-mon-compte/([^?\s]+)#', $result['invitation'], $m);
 
         $this->post('/activer-mon-compte', ['token' => 'faux', 'email' => 'ndeye.gueye@exemple.test', 'password' => 'abcdefgh1', 'password_confirmation' => 'abcdefgh1'])->assertSessionHasErrors('email');
         $this->post('/activer-mon-compte', ['token' => $m[1], 'email' => 'ndeye.gueye@exemple.test', 'password' => 'abcdefgh1', 'password_confirmation' => 'abcdefgh1'])->assertRedirect(route('login'));

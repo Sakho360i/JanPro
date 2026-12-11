@@ -10,7 +10,7 @@
         <h1>Bonjour, {{ auth()->user()->name }}</h1>
     </div>
     <div>
-        <button class="btn" type="button" disabled title="Module Messages à venir">Envoyer un message</button>
+        <a class="btn" href="{{ route('admin.annonces.create') }}">Envoyer un message</a>
         <a class="btn primary" href="{{ route('admin.inscriptions.create') }}">+ Nouvelle inscription</a>
     </div>
 </div>
