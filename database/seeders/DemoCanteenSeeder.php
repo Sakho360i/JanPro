@@ -5,6 +5,7 @@ namespace Database\Seeders;
 use App\Enums\AttendanceStatus;
 use App\Enums\FeeKind;
 use App\Enums\PaymentMethod;
+use App\Enums\Role;
 use App\Models\AttendanceRecord;
 use App\Models\CanteenMeal;
 use App\Models\CanteenMenu;
@@ -56,7 +57,7 @@ class DemoCanteenSeeder extends Seeder
         }
         mt_srand(2026_12);
         $today = Carbon::today();
-        $staff = User::where('email', 'secretariat@baobabs.test')->first();
+        $staff = User::where('role', Role::Secretariat)->orderBy('id')->first();
 
         DB::transaction(function () use ($year, $today, $staff) {
             $this->seedMenus($today, $staff);
