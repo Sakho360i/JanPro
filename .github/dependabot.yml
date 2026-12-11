@@ -11,6 +11,11 @@ updates:
     groups:
       laravel-et-autres:
         update-types: [minor, patch]
+    ignore:
+      # PHPUnit 13 exige PHP 8.4 ; le site (Dockerfile) et la CI tournent encore en PHP 8.3.
+      # À retirer le jour où le projet passe en PHP 8.4.
+      - dependency-name: phpunit/phpunit
+        update-types: [version-update:semver-major]
   - package-ecosystem: github-actions
     directory: /
     schedule:
