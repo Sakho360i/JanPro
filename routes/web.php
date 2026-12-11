@@ -73,3 +73,6 @@ require __DIR__.'/emplois.php';
 
 // Module « Cahier de textes ».
 require __DIR__.'/cahier.php';
+
+// Réglages de l'école (tarifs, horaires, règles).
+require __DIR__.'/reglages.php';

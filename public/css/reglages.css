@@ -1,0 +1,29 @@
+/* JàngPro — page Réglages de l'école. Complète app.css (aucun style en ligne : CSP). */
+.lead-note { margin: 0 0 14px; max-width: 820px; }
+.settings-toc { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 16px; }
+.settings-toc a { padding: 6px 12px; border: 1px solid var(--line); border-radius: 999px; background: #fff; font-size: 13px; text-decoration: none; }
+.card.setting { margin-bottom: 18px; scroll-margin-top: 12px; }
+.card.setting fieldset { border: 0; padding: 0; margin: 0; min-width: 0; }
+.card.setting h3 { font-size: 15px; margin: 18px 0 4px; }
+.setting-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 14px 18px; margin-top: 8px; }
+.setting-grid .span-2 { grid-column: 1 / -1; margin-top: -4px; }
+.setting .label { display: block; font-weight: 600; font-size: 14px; margin-bottom: 6px; }
+.setting .hint { color: var(--muted); font-size: 12px; margin: 4px 0 0; }
+.setting .warn-text { color: #8a5a00; }
+.setting input[type=time] { padding: 9px 10px; border: 1px solid var(--line); border-radius: 8px; font-size: 15px; font-family: inherit; }
+.with-unit { display: flex; align-items: center; gap: 8px; }
+.with-unit input { width: 110px; flex: none; }
+.with-unit span { color: var(--muted); font-size: 13px; }
+.tuition { display: grid; grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); gap: 10px 14px; margin: 8px 0 10px; }
+.tuition label small { color: var(--muted); font-weight: 400; }
+.periods { max-width: 640px; margin: 6px 0 12px; }
+.periods td, .periods th { padding: 6px 8px; }
+.scales table td { padding: 4px 6px; }
+.scales input.short { width: 76px; }
+.choices { display: grid; gap: 6px; }
+.choices label { font-weight: 500; display: flex; gap: 8px; align-items: flex-start; margin: 0; }
+.setting-foot { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; margin-top: 16px; padding-top: 12px; border-top: 1px solid var(--line); }
+.setting-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+.errors { background: var(--red-50); border: 1px solid #f3cfc6; color: var(--red-700); border-radius: 8px; padding: 10px 14px; margin-bottom: 14px; font-size: 14px; }
+.errors ul { margin: 6px 0 0; padding-left: 18px; }
+fieldset[disabled] input { background: #f6f7f6; color: var(--muted); }

@@ -50,7 +50,7 @@
             @if ($isStaff)
                 <a href="{{ route('admin.annonces.index') }}" @class(['active' => request()->routeIs('admin.annonces.*', 'annonces.*')])><x-icon name="megaphone"/>Annonces</a>
                 <a href="{{ route('admin.envois') }}" @class(['active' => request()->routeIs('admin.envois')])><x-icon name="history"/>Historique des envois</a>
-                <span class="soon"><x-icon name="settings"/>Paramètres <small>bientôt</small></span>
+                <a href="{{ route('admin.reglages.edit') }}" @class(['active' => request()->routeIs('admin.reglages.*')])><x-icon name="settings"/>Réglages de l'école</a>
             @endif
         </nav>
         <div class="promo">
