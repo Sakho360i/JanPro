@@ -4,7 +4,7 @@
 FROM dunglas/frankenphp:1-php8.3
 
 # Render refuse les binaires dotés de « capabilities » : on recopie frankenphp sans elles.
-RUN install-php-extensions zip intl pdo_sqlite \
+RUN install-php-extensions zip intl pdo_sqlite gd \
  && cp /usr/local/bin/frankenphp /tmp/frankenphp \
  && mv /tmp/frankenphp /usr/local/bin/frankenphp
 
@@ -21,6 +21,7 @@ RUN composer dump-autoload --optimize \
 
 ENV APP_ENV=demo \
     APP_DEBUG=false \
+    SESSION_SECURE_COOKIE=true \
     LOG_CHANNEL=stderr \
     PORT=10000
 

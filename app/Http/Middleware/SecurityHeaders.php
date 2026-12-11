@@ -18,8 +18,15 @@ class SecurityHeaders
         $response->headers->set('Permissions-Policy', 'camera=(), microphone=(), geolocation=()');
         $response->headers->set(
             'Content-Security-Policy',
-            "default-src 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'; frame-ancestors 'none'; form-action 'self'"
+            "default-src 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'; "
+            ."object-src 'none'; base-uri 'self'; frame-ancestors 'none'; form-action 'self'"
         );
+        $response->headers->set('Cross-Origin-Opener-Policy', 'same-origin');
+
+        // En HTTPS : le navigateur refuse ensuite toute connexion non chiffrée au site (1 an).
+        if ($request->isSecure()) {
+            $response->headers->set('Strict-Transport-Security', 'max-age=31536000');
+        }
 
         // Les pages contiennent des données d'élèves : pas de cache partagé.
         if ($request->user()) {

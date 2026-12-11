@@ -123,7 +123,9 @@ class AttendanceModuleTest extends TestCase
         $this->teacher->is_active = false;
         $this->teacher->save();
 
-        $this->actingAs($this->teacher)->get(route('enseignant.appel.show', $this->classroom))->assertForbidden();
+        // Session déjà ouverte : le compte est déconnecté à la requête suivante.
+        $this->actingAs($this->teacher)->get(route('enseignant.appel.show', $this->classroom))->assertRedirect(route('login'));
+        $this->assertGuest();
     }
 
     public function test_a_student_from_another_class_cannot_be_slipped_into_the_roll_call(): void

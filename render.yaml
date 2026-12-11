@@ -11,5 +11,7 @@ services:
         sync: false
       - key: TRUSTED_PROXIES
         value: "*"
+      # Mot de passe des comptes de démo : à saisir dans le tableau de bord Render,
+      # jamais dans ce fichier (le dépôt est public).
       - key: DEMO_PASSWORD
-        value: demo-copak-2026
+        sync: false
