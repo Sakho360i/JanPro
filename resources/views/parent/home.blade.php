@@ -8,7 +8,7 @@
 <p class="date">{{ ucfirst($today->locale('fr')->isoFormat('dddd D MMMM')) }}</p>
 
 @forelse ($children as $child)
-    @php($current = $child->fees->first())
+    @php($current = $child->fees->first(fn ($f) => $f->isTuition()))
     @php($attendance = $child->attendanceRecords->first())
     <section class="card">
         <h2>{{ $child->first_name }} · {{ $child->classroom?->name }}</h2>
@@ -58,5 +58,7 @@
 @endforelse
 @if ($children->isNotEmpty())
     <p><a class="btn block" href="{{ route('parent.absences.index') }}">Absences et retards</a></p>
+    <p><a class="btn block" href="{{ route('messages.index') }}">Messages et annonces de l'école</a></p>
+    <p><a class="btn block" href="{{ route('parent.reinscriptions.index') }}">Réinscriptions</a></p>
 @endif
 @endsection

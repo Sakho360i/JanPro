@@ -55,3 +55,9 @@ Route::middleware('auth')->group(function () {
 
 // Module « Appel dématérialisé ».
 require __DIR__.'/appel.php';
+
+// Module « Messages / Communication parents ».
+require __DIR__.'/messages.php';
+
+// Module « Inscriptions en ligne ».
+require __DIR__.'/inscriptions.php';

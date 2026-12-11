@@ -61,8 +61,8 @@ class AdminDashboard
     /** @return array{collected:int, expected:int, rate:int} */
     public function collection(): array
     {
-        $expected = (int) Fee::where('period', $this->period())->sum('amount');
-        $collected = (int) Payment::whereHas('fee', fn ($q) => $q->where('period', $this->period()))->sum('amount');
+        $expected = (int) Fee::tuition()->where('period', $this->period())->sum('amount');
+        $collected = (int) Payment::whereHas('fee', fn ($q) => $q->tuition()->where('period', $this->period()))->sum('amount');
 
         return [
             'collected' => $collected,

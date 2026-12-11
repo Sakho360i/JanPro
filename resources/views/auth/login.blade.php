@@ -12,6 +12,9 @@
         @csrf
         <div class="brand"><span class="logo">J</span> JàngPro</div>
         <div class="date">{{ config('jangpro.school.name') }}</div>
+        @if (session('status'))
+            <div class="flash" role="status">{{ session('status') }}</div>
+        @endif
         <label for="email">Adresse e-mail</label>
         <input id="email" name="email" type="email" value="{{ old('email') }}" required autofocus autocomplete="username">
         @error('email') <div class="error">{{ $message }}</div> @enderror
@@ -20,6 +23,7 @@
         <label><input type="checkbox" name="remember" value="1"> Rester connecté</label>
         <p><button class="btn primary" type="submit">Se connecter</button></p>
         <p class="note">Les comptes sont créés par le secrétariat de l'école.</p>
+        <p class="note"><a href="{{ route('inscription.create') }}">Pré-inscrire un enfant en ligne</a></p>
     </form>
 </div>
 </body>
