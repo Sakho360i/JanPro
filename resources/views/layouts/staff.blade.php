@@ -31,6 +31,7 @@
                 <a href="{{ route('admin.absences.index') }}" @class(['active' => request()->routeIs('admin.absences.*')])><x-icon name="shield"/>Vie scolaire</a>
                 <a href="{{ route('admin.notes.index') }}" @class(['active' => request()->routeIs('admin.notes.*')])><x-icon name="book"/>Notes et bulletins</a>
                 <a href="{{ route('admin.cantine.index') }}" @class(['active' => request()->routeIs('admin.cantine.*')])><x-icon name="utensils"/>Cantine</a>
+                <a href="{{ route('admin.transport.index') }}" @class(['active' => request()->routeIs('admin.transport.*')])><x-icon name="bus"/>Transport scolaire</a>
             @else
                 <a href="{{ route('enseignant.appel.index') }}" @class(['active' => request()->routeIs('enseignant.appel.*')])><x-icon name="shield"/>Faire l'appel</a>
                 <a href="{{ route('enseignant.notes') }}" @class(['active' => request()->routeIs('enseignant.notes', 'enseignant.evaluations.*')])><x-icon name="book"/>Saisie des notes</a>

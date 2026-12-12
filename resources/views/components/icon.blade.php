@@ -29,6 +29,7 @@
     @case('trophy')<path d="M8 4h8v5a4 4 0 0 1-8 0z"/><path d="M8 6H4.5c0 3 1.5 4.5 3.7 4.8M16 6h3.5c0 3-1.5 4.5-3.7 4.8"/><path d="M12 13v4M8.5 20.5h7M9.5 17h5v3.5h-5z"/>@break
     @case('arrow-right')<path d="M5 12h14M13 6l6 6-6 6"/>@break
     @case('logout')<path d="M14 4h5v16h-5"/><path d="M10 8l-4 4 4 4M6 12h10"/>@break
+    @case('bus')<rect x="4" y="3.5" width="16" height="14" rx="2.5"/><path d="M4 10.5h16M8 3.5v7M16 3.5v7"/><circle cx="8" cy="14.5" r="1"/><circle cx="16" cy="14.5" r="1"/><path d="M6.5 17.5v2.5M17.5 17.5v2.5"/>@break
     @case('chevron')<path d="m6 9 6 6 6-6"/>@break
     @default<circle cx="12" cy="12" r="8"/>
 @endswitch

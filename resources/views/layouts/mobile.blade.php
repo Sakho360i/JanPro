@@ -17,8 +17,10 @@
         @auth
             <nav class="mobile-links" aria-label="Raccourcis">
                 <a href="{{ route('home') }}">Accueil</a>
+                @if ($appRole !== \App\Enums\Role::Accompagnateur)
                 <a href="{{ route('messages.index') }}">Messages</a>
                 <a href="{{ route('notifications.index') }}" class="bell" aria-label="Notifications{{ $unreadNotifications ? ', '.$unreadNotifications.' non lues' : '' }}">🔔@if ($unreadNotifications)<b class="count">{{ $unreadNotifications }}</b>@endif</a>
+                @endif
             </nav>
         @endauth
     </div>

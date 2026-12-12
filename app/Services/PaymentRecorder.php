@@ -150,7 +150,7 @@ class PaymentRecorder
         $periods = $receipt->payments()->with('fee')->get()
             ->map(fn (Payment $p) => match ($p->fee->kind) {
                 FeeKind::Inscription => "frais d'inscription",
-                FeeKind::Cantine => 'cantine '.Carbon::createFromFormat('!Y-m', $p->fee->period)->locale('fr')->isoFormat('MMM YYYY'),
+                FeeKind::Cantine, FeeKind::Transport => mb_strtolower($p->fee->kind->label()).' '.Carbon::createFromFormat('!Y-m', $p->fee->period)->locale('fr')->isoFormat('MMM YYYY'),
                 default => Carbon::createFromFormat('!Y-m', $p->fee->period)->locale('fr')->isoFormat('MMM YYYY'),
             })
             ->unique()->implode(', ');

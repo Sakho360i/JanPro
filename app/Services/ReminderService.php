@@ -204,8 +204,12 @@ class ReminderService
         $month = Carbon::createFromFormat('!Y-m', $fee->period)->locale('fr')->isoFormat('MMMM YYYY');
         $ofMonth = (preg_match('/^[aeiou]/u', $month) ? "d'" : 'de ').$month; // d'octobre, de décembre
         $amount = Fcfa::format($fee->balance());
-        // « la mensualité de décembre 2026 » ou « la cantine de décembre 2026 ».
-        $what = ($fee->isTuition() ? 'mensualité' : 'cantine')." {$ofMonth}";
+        // « la mensualité de décembre 2026 », « la cantine de… » ou « la facture de transport de… » (féminin partout).
+        $what = match ($fee->kind) {
+            FeeKind::Cantine => 'cantine',
+            FeeKind::Transport => 'facture de transport',
+            default => 'mensualité',
+        }." {$ofMonth}";
 
         if ($fee->kind === FeeKind::Inscription) {
             // Frais d'inscription : même circuit de relance, autre libellé.

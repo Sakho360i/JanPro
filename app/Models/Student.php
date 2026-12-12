@@ -67,6 +67,16 @@ class Student extends Model
         return $this->hasMany(CanteenMeal::class);
     }
 
+    public function transportSubscriptions(): HasMany
+    {
+        return $this->hasMany(TransportSubscription::class);
+    }
+
+    public function transportBoardings(): HasMany
+    {
+        return $this->hasMany(TransportBoarding::class);
+    }
+
     /**
      * Restreint la requête aux élèves que l'utilisateur a le droit de voir.
      * À utiliser pour toute liste d'élèves, en plus de la policy sur chaque fiche.

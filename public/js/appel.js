@@ -1,5 +1,7 @@
 /*
  * JàngPro — appel hors-ligne (maquette page 3). Aucun script en ligne : compatible CSP stricte.
+ * Sert aussi au pointage dans le bus (module transport) : l'ordre des statuts vient alors
+ * de l'attribut data-order du formulaire (« monte,absent »).
  * - Un toucher sur un élève fait tourner son statut : présent → absent → retard → présent.
  * - Le brouillon est gardé sur le téléphone (localStorage) à chaque changement.
  * - « Valider » met l'appel dans une file d'envoi ; la file part tout de suite si le réseau
@@ -15,7 +17,7 @@
     var userId = body.getAttribute('data-appel-user') || '0';
     var QUEUE_KEY = 'jangpro:appel:file:' + userId;
     var DRAFT_PREFIX = 'jangpro:appel:brouillon:' + userId + ':';
-    var ORDER = ['present', 'absent', 'retard'];
+    var DEFAULT_ORDER = ['present', 'absent', 'retard'];
     var flushing = false;
 
     document.documentElement.classList.add('js');
@@ -36,7 +38,10 @@
         if (!window.caches || navigator.onLine === false) { return; }
         var urls = [window.location.href.split('#')[0]];
         Array.prototype.forEach.call(document.querySelectorAll('a.roll-class, a.roll-back'), function (a) { urls.push(a.href); });
-        urls = urls.filter(function (u) { return new URL(u).pathname.indexOf('/enseignant/appel') !== -1; });
+        urls = urls.filter(function (u) {
+            var p = new URL(u).pathname;
+            return p.indexOf('/enseignant/appel') !== -1 || /\/transport(\/|$)/.test(p);
+        });
         caches.open('jangpro-pages-v1').then(function (cache) {
             urls.forEach(function (url) {
                 fetch(url, { credentials: 'same-origin' }).then(function (res) {
@@ -116,8 +121,8 @@
             say(sticky, 'error');
         } else if (queue.length) {
             say(queue.length === 1
-                ? '1 appel en attente d\'envoi (' + queue[0].classroom + '). Il partira automatiquement au retour du réseau.'
-                : queue.length + ' appels en attente d\'envoi. Ils partiront automatiquement au retour du réseau.', 'wait');
+                ? '1 ' + (queue[0].noun || 'appel') + ' en attente d\'envoi (' + queue[0].classroom + '). Il partira automatiquement au retour du réseau.'
+                : queue.length + ' envois en attente. Ils partiront automatiquement au retour du réseau.', 'wait');
         } else {
             say('');
         }
@@ -139,14 +144,14 @@
         }).then(function (res) {
             return res.json().catch(function () { return {}; }).then(function (data) {
                 if (res.ok) {
-                    return { state: 'sent', message: data.message || 'Appel envoyé.' };
+                    return { state: 'sent', message: data.message || 'Envoyé.' };
                 }
                 if (res.status === 419 || res.status === 401) {
-                    return { state: 'auth', message: 'Session expirée : reconnectez-vous, puis rouvrez « Faire l\'appel » pour envoyer l\'appel de la ' + item.classroom + '.' };
+                    return { state: 'auth', message: 'Session expirée : reconnectez-vous, puis rouvrez cette page pour envoyer : ' + item.classroom + '.' };
                 }
                 if (res.status === 403 || res.status === 404 || res.status === 422) {
                     var detail = data.errors ? Object.keys(data.errors).map(function (k) { return data.errors[k][0]; })[0] : (data.message || '');
-                    return { state: 'rejected', message: 'Appel de la ' + item.classroom + ' du ' + item.date.split('-').reverse().join('/') + ' refusé par le serveur. ' + detail };
+                    return { state: 'rejected', message: item.classroom + ' du ' + item.date.split('-').reverse().join('/') + ' : envoi refusé par le serveur. ' + detail };
                 }
                 return { state: 'retry', message: null };
             });
@@ -191,6 +196,9 @@
 
     function setupRoll(form) {
         var draftKey = DRAFT_PREFIX + form.getAttribute('data-classroom') + ':' + form.getAttribute('data-date');
+        var ORDER = form.getAttribute('data-order') ? form.getAttribute('data-order').split(',') : DEFAULT_ORDER;
+        var noun = form.getAttribute('data-noun') || 'appel';
+        var Noun = noun.charAt(0).toUpperCase() + noun.slice(1);
         var rows = Array.prototype.slice.call(form.querySelectorAll('.roll-row'));
         var draft = load(draftKey, null);
         var submit = form.querySelector('[data-submit]');
@@ -211,12 +219,13 @@
         }
 
         function count() {
-            var c = { present: 0, absent: 0, retard: 0 };
+            var c = {};
+            ORDER.forEach(function (k) { c[k] = 0; });
             var toNotify = 0; // les parents déjà prévenus aujourd'hui ne le sont pas une 2e fois
             rows.forEach(function (row) {
                 var v = row.querySelector('select').value;
-                c[v]++;
-                if (v !== 'present' && !row.hasAttribute('data-notified')) { toNotify++; }
+                c[v] = (c[v] || 0) + 1;
+                if (v !== ORDER[0] && !row.hasAttribute('data-notified')) { toNotify++; }
             });
             Object.keys(c).forEach(function (k) {
                 var el = document.querySelector('[data-count="' + k + '"]');
@@ -246,7 +255,7 @@
         });
         count();
         if (draft) {
-            render('Brouillon d\'appel non envoyé repris depuis ce téléphone.', 'wait');
+            render('Brouillon non envoyé repris depuis ce téléphone (' + noun + ').', 'wait');
         }
 
         var clock = document.querySelector('[data-clock]');
@@ -261,6 +270,7 @@
             e.preventDefault();
             var item = {
                 id: uuid(),
+                noun: noun,
                 url: form.action,
                 classroom: form.getAttribute('data-classroom-name'),
                 date: form.getAttribute('data-date'),
@@ -279,20 +289,20 @@
             if (submit) { submit.disabled = true; }
 
             if (navigator.onLine === false) {
-                render('Pas de réseau : l\'appel est gardé sur ce téléphone et partira automatiquement.', 'wait');
-                if (submit) { submit.textContent = 'Appel gardé · envoi automatique'; }
+                render('Pas de réseau : le ' + noun + ' est gardé sur ce téléphone et partira automatiquement.', 'wait');
+                if (submit) { submit.textContent = Noun + ' gardé · envoi automatique'; }
                 return;
             }
-            render('Envoi de l\'appel…', 'wait');
+            render('Envoi en cours…', 'wait');
             flush(function (sent, res) {
                 if (sent.id === item.id && res.state === 'sent' && submit) {
-                    submit.textContent = 'Appel envoyé ✓';
+                    submit.textContent = Noun + ' envoyé ✓';
                 }
             }).then(function () {
                 var stillQueued = load(QUEUE_KEY, []).some(function (q) { return q.id === item.id; });
                 if (stillQueued && submit) {
-                    submit.textContent = 'Appel gardé · envoi automatique';
-                    if (!sticky) { render('Réseau instable : l\'appel est gardé sur ce téléphone et partira automatiquement.', 'wait'); }
+                    submit.textContent = Noun + ' gardé · envoi automatique';
+                    if (!sticky) { render('Réseau instable : le ' + noun + ' est gardé sur ce téléphone et partira automatiquement.', 'wait'); }
                 }
             });
         });

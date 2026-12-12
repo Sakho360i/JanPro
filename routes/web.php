@@ -68,6 +68,9 @@ require __DIR__.'/inscriptions.php';
 // Module « Cantine ».
 require __DIR__.'/cantine.php';
 
+// Module « Transport scolaire ».
+require __DIR__.'/transport.php';
+
 // Module « Emplois du temps ».
 require __DIR__.'/emplois.php';
 
