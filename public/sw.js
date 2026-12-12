@@ -2,7 +2,7 @@
  * JàngPro — service worker de l'appli installable (PWA).
  *
  * - Garde l'habillage de l'appli (feuilles de style, scripts, icônes) pour qu'elle s'ouvre sans réseau.
- * - Garde une copie des pages parents et enseignants déjà ouvertes (réseau d'abord, copie si pas de réseau).
+ * - Garde une copie des pages parents, enseignants et accompagnateurs de bus déjà ouvertes (réseau d'abord, copie si pas de réseau).
  *   Les pages de la direction ne sont jamais gardées.
  * - Les copies (noms d'élèves, notes…) sont effacées dès que la page de connexion s'affiche
  *   (déconnexion ou session expirée).
@@ -10,7 +10,7 @@
  *   les autres formulaires sont bloqués hors-ligne par js/pwa.js avec un message clair.
  * Remplace sw-appel.js (même portée), dont il reprend le fonctionnement pour l'appel.
  */
-var VERSION = 'v1';
+var VERSION = 'v2';
 var SHELL_CACHE = 'jangpro-shell-' + VERSION;
 var PAGES_CACHE = 'jangpro-pages-v1'; // même nom dans js/pwa.js et js/appel.js
 var BASE = new URL(self.registration.scope);
@@ -21,7 +21,7 @@ function path(p) { return BASE_PATH + p; }
 
 var SHELL = [
     'css/app.css', 'css/theme.css', 'css/messages.css', 'css/pwa.css', 'css/notes.css',
-    'css/cahier.css', 'css/cantine.css', 'css/emplois.css',
+    'css/cahier.css', 'css/cantine.css', 'css/emplois.css', 'css/transport.css',
     'js/pwa.js', 'js/appel.js', 'js/notes.js', 'js/messages.js', 'js/emplois.js',
     'icons/icon-192.png', 'manifest.json'
 ].map(abs);
@@ -29,9 +29,9 @@ var SHELL = [
 var HOME = path('/');
 var LOGIN = path('/connexion');
 // Accueils des rôles : leur dernière copie sert aussi pour « / » (ouverture de l'appli hors-ligne).
-var HOMES = ['/parent', '/enseignant'].map(path);
+var HOMES = ['/parent', '/enseignant', '/transport'].map(path);
 // Pages que l'on peut rouvrir hors-ligne (copie de la dernière visite).
-var OFFLINE_PREFIXES = ['/parent', '/enseignant', '/messages', '/annonces'].map(path);
+var OFFLINE_PREFIXES = ['/parent', '/enseignant', '/transport', '/messages', '/annonces'].map(path);
 // Pages qui ne doivent jamais être gardées (paiement en cours, fichiers).
 var NEVER = [/\/parent\/paiements\//, /\.pdf$/, /\/vocal(\/|$)/];
 

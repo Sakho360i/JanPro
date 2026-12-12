@@ -47,6 +47,7 @@ class SecurityAuditTest extends TestCase
         'admin' => [Role::Admin, Role::Secretariat],
         'enseignant' => [Role::Enseignant],
         'parent' => [Role::Parent],
+        'transport' => [Role::Accompagnateur, Role::Admin, Role::Secretariat],
     ];
 
     private function parentOf(Student ...$children): User
@@ -149,6 +150,7 @@ class SecurityAuditTest extends TestCase
                 if (in_array($role, self::PREFIX_ROLES[$first], true)) {
                     continue;
                 }
+                cache()->flush(); // les limites « throttle:10,1 » des routes sont comptées par compte, toutes routes confondues
                 $status = $this->actingAs($users[$role->value])->call($method, $this->concreteUri($route))->getStatusCode();
                 $this->assertContains($status, [403, 404], "{$method} {$route->uri()} répond {$status} au rôle {$role->value}.");
             }

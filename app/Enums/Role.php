@@ -8,6 +8,7 @@ enum Role: string
     case Secretariat = 'secretariat';
     case Enseignant = 'enseignant';
     case Parent = 'parent';
+    case Accompagnateur = 'accompagnateur';
 
     public function label(): string
     {
@@ -16,6 +17,7 @@ enum Role: string
             self::Secretariat => 'Secrétariat',
             self::Enseignant => 'Enseignant',
             self::Parent => 'Parent',
+            self::Accompagnateur => 'Accompagnateur bus',
         };
     }
 
@@ -32,6 +34,7 @@ enum Role: string
             self::Admin, self::Secretariat => 'admin.dashboard',
             self::Enseignant => 'enseignant.accueil',
             self::Parent => 'parent.accueil',
+            self::Accompagnateur => 'transport.accueil',
         };
     }
 }

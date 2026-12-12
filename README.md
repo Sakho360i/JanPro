@@ -27,6 +27,7 @@ Puis ouvrir http://localhost:8000. Comptes de démonstration (mot de passe : val
 | Enseignant | enseignant@copak.test | élèves de la CM2 A seulement |
 | Enseignante de maths | maths@copak.test | élèves de 4e B et 3e A seulement |
 | Parent | parent@copak.test | ses enfants Awa (CM2 A) et Ibou (CE1 B) seulement |
+| Accompagnatrice du bus 1 | accompagnateur@copak.test | pointage de la ligne 1 seulement (`accompagnateur.2@…` à `.6@…` pour les autres lignes) |
 
 Le jeu de démonstration crée aussi une trentaine d'enseignants fictifs (`prof.<nom>@copak.test`,
 même mot de passe) pour que chaque classe ait un emploi du temps complet.

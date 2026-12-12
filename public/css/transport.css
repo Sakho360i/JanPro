@@ -1,0 +1,53 @@
+.fill .bar b.w0 { width: 0%; }
+.fill .bar b.w10 { width: 10%; }
+.fill .bar b.w20 { width: 20%; }
+.fill .bar b.w30 { width: 30%; }
+.fill .bar b.w40 { width: 40%; }
+.fill .bar b.w50 { width: 50%; }
+.fill .bar b.w60 { width: 60%; }
+.fill .bar b.w70 { width: 70%; }
+.fill .bar b.w80 { width: 80%; }
+.fill .bar b.w90 { width: 90%; }
+.fill .bar b.w100 { width: 100%; }
+.stops-edit input[type=time] { padding: 6px; border: 1px solid var(--line); border-radius: 8px; font-size: 13px; }
+.stops-edit select { padding: 6px; }
+.stops-edit th:first-child { width: 26%; }
+label.check { display: flex; align-items: center; gap: 6px; font-weight: 400; font-size: 13px; margin: 8px 0; }
+label.check input { width: auto; }
+ul.plain { list-style: none; padding: 0; margin: 6px 0 0; display: grid; gap: 4px; font-size: 14px; }
+.stop-riders { border-top: 1px solid var(--line); padding: 8px 0; }
+.stop-riders:first-of-type { border-top: 0; }
+.bus-search { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.bus-search input { flex: 1 1 220px; }
+.bus-search select { flex: 0 1 200px; padding: 8px; border: 1px solid var(--line); border-radius: 8px; }
+.candidate select { width: 100%; }
+.pad { padding: 12px 16px; }
+
+/* Appli mobile de l'accompagnateur (pointage dans le bus). */
+.bus-logo { color: var(--green-700); display: inline-flex; }
+.bus-line h2 { margin-bottom: 2px; }
+.roll-class.now { border-color: var(--green-700); box-shadow: 0 0 0 1px var(--green-700) inset; }
+.bus-tabs { margin: 8px 0; }
+.bus-kpis .seats { background: #fff; border: 1px solid var(--line); color: var(--ink); }
+.roll .bus-stop { display: flex; justify-content: space-between; align-items: baseline; margin: 10px 2px 2px; font-size: 13px; color: var(--green-900); list-style: none; border: 0; background: none; }
+.roll .bus-stop span { color: var(--muted); }
+.roll-row.s-monte { background: #fff; }
+.s-monte .roll-pill { background: var(--green-100); color: var(--green-700); }
+.bus-delay { margin-top: 16px; }
+.bus-delay select { width: 100%; padding: 9px; border: 1px solid var(--line); border-radius: 8px; }
+
+/* Vue parent. */
+.bus-card { background: var(--green-900); color: #fff; border-radius: 12px; padding: 14px; margin: 10px 0; }
+.bus-card .kicker { color: #cfe0d6; font-size: 12px; text-transform: uppercase; letter-spacing: .05em; margin: 0; }
+.bus-card .stop-name { font-size: 19px; font-weight: 700; margin: 4px 0; }
+.bus-card .note { color: #cfe0d6; }
+.bus-card .times { display: flex; gap: 10px; margin: 10px 0 6px; }
+.bus-card .times span { flex: 1; background: rgba(255, 255, 255, .1); border-radius: 10px; padding: 8px 10px; }
+.bus-card .times small { display: block; color: #cfe0d6; font-size: 12px; }
+.bus-card .times strong { font-size: 20px; color: var(--yellow); }
+.bus-today { list-style: none; padding: 0; margin: 6px 0; }
+.bus-today li { display: flex; justify-content: space-between; align-items: center; padding: 8px 0; border-top: 1px solid var(--line); font-size: 14px; }
+.bus-today li:first-child { border-top: 0; }
+.bus-alert { background: #fff4d6; color: #8a6100; border-radius: 10px; padding: 10px 12px; font-weight: 600; font-size: 14px; }
+.chip-day.absent { background: var(--red-50); color: var(--red-700); }
+h3.tight { margin: 12px 0 2px; font-size: 15px; }

@@ -20,6 +20,7 @@ class OutboundMessage extends Model
         'annonce' => 'Annonce',
         'message' => 'Message',
         'inscription' => 'Inscription',
+        'transport' => 'Transport scolaire',
     ];
 
     /**

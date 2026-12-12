@@ -62,7 +62,7 @@ class InstallableAppTest extends TestCase
     {
         $sw = file_get_contents(public_path('sw.js'));
 
-        $this->assertStringContainsString("['/parent', '/enseignant', '/messages', '/annonces']", $sw);
+        $this->assertStringContainsString("['/parent', '/enseignant', '/transport', '/messages', '/annonces']", $sw);
         $this->assertStringNotContainsString("'/admin'", $sw);
         $this->assertStringContainsString('caches.delete(PAGES_CACHE)', $sw);
         // L'ancien service worker de l'appel charge le nouveau.
